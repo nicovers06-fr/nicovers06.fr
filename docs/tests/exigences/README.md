@@ -42,6 +42,7 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 | VR-02 | Sur un navigateur compatible, attendre le chargement puis choisir **Entrer en VR**. | Le bouton devient disponible et son activation ouvre la visite en immersion au centre du parvis. |
 | VR-03 | Se déplacer après le chargement, entrer en VR, quitter la session, puis entrer de nouveau en VR. | À chaque ouverture de la session immersive, le joueur repart depuis la rose des vents. |
 | VR-04 | Depuis le parvis, avancer dans une zone dégagée, tourner et viser une zone de sol proche pour s’y téléporter avec les contrôleurs. | Le déplacement et la rotation répondent aux commandes. Une téléportation acceptée place le joueur sur la zone de sol visée. |
+| VR-05 | Refuser la demande de session immersive depuis le navigateur. | La visite indique que la VR n’a pas démarré et le bouton permet une nouvelle tentative. |
 
 ## Décor et orientation
 

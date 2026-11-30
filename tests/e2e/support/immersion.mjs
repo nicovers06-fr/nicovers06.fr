@@ -32,8 +32,12 @@ When('j’entre en VR', async function () {
 async function waitForSession(page, count) {
   await page.waitForFunction(expected => {
     const latest = globalThis.testXR?.at(-1);
+    const status = document.querySelector('#status');
+    const button = document.querySelector('#enter');
     return globalThis.testXR?.length === expected
-      && latest.mode === 'immersive-vr' && latest.frames && !latest.ended;
+      && latest.mode === 'immersive-vr' && latest.frames && !latest.ended
+      && (latest.session.renderState.baseLayer || latest.session.renderState.layers?.length)
+      && status.hidden && button.disabled && button.textContent === 'Entrer en VR';
   }, count, { timeout: 70_000 });
 }
 
@@ -49,4 +53,17 @@ When('je quitte la session VR', async function () {
 Then('une nouvelle session VR immersive s’ouvre', async function () {
   await waitForSession(this.page, 2);
   assert(await this.page.evaluate(() => globalThis.testXR[0].ended));
+});
+
+When('le navigateur refuse l’ouverture de la VR', async function () {
+  await this.page.evaluate(() => {
+    navigator.xr.requestSession = async () => { throw new DOMException('Demande refusée', 'NotAllowedError'); };
+  });
+  await this.page.getByRole('button', { name: 'Entrer en VR' }).click();
+});
+
+Then('un message s’affiche et je peux réessayer', async function () {
+  await this.page.getByText('Impossible de démarrer la VR. Réessaie depuis la vue normale.').waitFor();
+  assert(await this.page.getByRole('button', { name: 'Entrer en VR' }).isEnabled());
+  assert(await this.page.getByRole('button', { name: 'Retour au parvis' }).isEnabled());
 });

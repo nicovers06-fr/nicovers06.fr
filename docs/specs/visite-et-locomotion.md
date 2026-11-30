@@ -16,7 +16,7 @@ La position de départ actuelle est `[-1.8, 0.3679, 10.0]` en mètres dans le re
 | Mobile | Glisser depuis la moitié droite pour se déplacer. Glisser depuis la moitié gauche pour lever ou baisser le regard et tourner la caméra. Les deux commandes peuvent être utilisées ensemble. |
 | VR | Sélectionner **Entrer en VR** sur un navigateur compatible. IWSDK gère le déplacement, la rotation et la téléportation depuis les commandes immersives. Le saut est désactivé. |
 
-L’application active **Entrer en VR** après confirmation de la prise en charge d’une session `immersive-vr`. En déploiement, cette fonction nécessite un navigateur WebXR et un contexte HTTPS. Le mode ordinateur reste accessible sans casque.
+L’application active **Entrer en VR** après confirmation de la prise en charge d’une session `immersive-vr`. En déploiement, cette fonction nécessite un navigateur WebXR et un contexte HTTPS. Le mode ordinateur reste accessible sans casque. En VR, la scène est rendue avec une passe par œil. Si le navigateur refuse la session ou si le rendu stéréo ne démarre pas, la visite affiche un message et permet de réessayer.
 
 Les joysticks tactiles restent invisibles tant que les doigts restent immobiles. Chaque cercle se centre sur le toucher initial et conserve sa position et son diamètre. Le bouton mobile reste dans le cercle et l’intensité de la commande augmente avec son écart au centre. La moitié du toucher initial détermine la commande jusqu’au relâchement, même quand le doigt traverse le milieu de l’écran.
 

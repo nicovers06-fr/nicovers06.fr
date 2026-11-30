@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
 import { mountTouchJoystick } from './touch-joystick';
+import { configureVrEntry } from './vr-entry';
 import './style.css';
 
 const host = document.querySelector<HTMLElement>('#scene')!;
@@ -346,16 +347,7 @@ async function start() {
   }
   host.dataset.ready = 'true';
 
-  const supportsVR = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
-  if (supportsVR) {
-    enter.disabled = false;
-    enter.addEventListener('click', () => {
-      if (document.pointerLockElement) document.exitPointerLock();
-      world.launchXR();
-    });
-  } else {
-    enter.title = 'Disponible dans un navigateur WebXR compatible, en HTTPS.';
-  }
+  await configureVrEntry(world, enter, status);
 }
 
 start().catch((error: unknown) => {
