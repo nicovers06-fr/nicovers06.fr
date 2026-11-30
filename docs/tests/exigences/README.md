@@ -27,6 +27,12 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 | VIS-10 | Quitter le sentier principal par l’accès au pont, traverser le ruisseau, puis revenir par le pont. | Le joueur monte sur le tablier depuis chaque rive et rejoint la rive opposée sans tomber entre les planches ni rester bloqué à un raccord. |
 | VIS-11 | Descendre des deux places à rose des vents et de la terrasse du chalet, puis remonter à pied. | Le joueur franchit le raccord à la remontée et retrouve la surface de départ sur les trois accès. |
 
+## Visite tactile
+
+| ID | Action | Résultat attendu |
+| --- | --- | --- |
+| VIS-12 | Toucher la scène sur mobile, glisser au-delà du rayon du joystick et relâcher. | Le joystick apparaît au premier glissement et reste centré sur le toucher initial. Le bouton mobile reste dans le cercle. Le geste déplace le joueur, puis le joystick disparaît et le joueur s’arrête au relâchement. |
+
 ## Visite immersive
 
 | ID | Action | Résultat attendu |

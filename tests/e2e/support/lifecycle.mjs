@@ -16,8 +16,14 @@ BeforeAll(async function () {
   });
 });
 
-Before(async function () {
-  this.context = await browser.newContext({ baseURL: origin, viewport: { width: 480, height: 320 } });
+Before(async function ({ pickle }) {
+  const mobile = pickle.tags.some(tag => tag.name === '@mobile');
+  this.context = await browser.newContext({
+    baseURL: origin,
+    viewport: mobile ? { width: 390, height: 740 } : { width: 480, height: 320 },
+    isMobile: mobile,
+    hasTouch: mobile,
+  });
   this.page = await this.context.newPage();
 });
 

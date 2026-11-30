@@ -3,6 +3,7 @@ import { Box3, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, 
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
+import { mountTouchJoystick } from './touch-joystick';
 import './style.css';
 
 const host = document.querySelector<HTMLElement>('#scene')!;
@@ -147,7 +148,7 @@ const autoStepHeight = .60;
 const autoStepReach = .38;
 const maxDrop = .76;
 
-function desktopMovement(world: World, collision: Group) {
+function browserMovement(world: World, collision: Group, joystick: ReturnType<typeof mountTouchJoystick>) {
   const pressed = new Set<string>();
   window.addEventListener('keydown', (event) => {
     if (isMovementKey(event.code) && !world.renderer.xr.isPresenting) {
@@ -177,20 +178,24 @@ function desktopMovement(world: World, collision: Group) {
   };
   let cameraLag = 0;
 
-  const reset = () => { cameraLag = 0; };
+  const reset = () => {
+    cameraLag = 0;
+    joystick.reset();
+  };
   const move = (delta: number) => {
     if (world.renderer.xr.isPresenting) return;
     cameraLag = MathUtils.damp(cameraLag, 0, 19, delta);
     world.camera.position.y = desktopEyeHeight - cameraLag;
-    if (!pressed.size) return;
-    const [x, z] = movementAxes(pressed);
-    if (!x && !z) return;
+    const [touchX, touchZ] = joystick.readAxes();
+    const [x, z] = pressed.size ? movementAxes(pressed) : [touchX, touchZ];
+    const strength = Math.min(1, Math.hypot(x, z));
+    if (!strength) return;
     world.camera.getWorldDirection(forward);
     forward.y = 0;
     forward.normalize();
     rightward.crossVectors(forward, up);
     direction.copy(forward).multiplyScalar(z).addScaledVector(rightward, x).normalize();
-    const stride = 3.2 * delta;
+    const stride = 3.2 * delta * strength;
     origin.copy(world.player.position).addScaledVector(up, .72);
     ray.set(origin, direction);
     ray.far = stride + .28;
@@ -235,8 +240,9 @@ function desktopLook(world: World) {
   function apply() {
     world.camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
-  canvas.addEventListener('click', () => {
-    if (!world.renderer.xr.isPresenting && document.pointerLockElement !== canvas) {
+  canvas.addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'mouse' && event.button === 0
+        && !world.renderer.xr.isPresenting && document.pointerLockElement !== canvas) {
       void Promise.resolve(canvas.requestPointerLock()).catch(() => {});
     }
   });
@@ -287,11 +293,13 @@ async function start() {
   }
 
   const resetLook = desktopLook(world);
-  const desktop = desktopMovement(world, collision);
+  const joystickBase = document.querySelector<HTMLElement>('#joystick')!;
+  const joystick = mountTouchJoystick(world.renderer.domElement, joystickBase, joystickBase.querySelector('.joystick-thumb')!);
+  const movement = browserMovement(world, collision, joystick);
   const returnToPlaza = () => {
     world.setAuthoredPlayerPosition(spawn);
     world.player.rotation.y = 0;
-    desktop.reset();
+    movement.reset();
     resetLook();
   };
   await world.renderer.compileAsync(world.scene, world.camera);
@@ -299,7 +307,7 @@ async function start() {
   returnToPlaza();
   world.update = (delta, elapsed) => {
     update(Math.min(delta, 1 / 60), elapsed);
-    desktop.move(Math.min(delta, .05));
+    movement.move(Math.min(delta, .05));
   };
   reset.addEventListener('click', returnToPlaza);
   world.renderer.xr.addEventListener('sessionstart', returnToPlaza);

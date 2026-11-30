@@ -17,7 +17,11 @@
       </div>
     </header>
     <p id="status" role="status">Chargement de la vallée…</p>
-    <p id="controls" hidden>Cliquez dans la scène pour regarder · ZQSD, WASD ou flèches pour avancer · Échap pour libérer la souris</p>
+    <p id="controls" hidden>
+      <span class="controls-keyboard">Cliquez dans la scène pour regarder · ZQSD, WASD ou flèches pour avancer · Échap pour libérer la souris</span>
+      <span class="controls-touch">Touchez la scène puis faites glisser pour vous déplacer.</span>
+    </p>
+    <div id="joystick" class="joystick" hidden aria-hidden="true"><div class="joystick-thumb"></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

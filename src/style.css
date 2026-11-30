@@ -57,3 +57,32 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   .identity { padding-inline: .5rem; }
   button { padding-inline: .44rem; }
 }
+
+#scene canvas { touch-action: none; }
+.controls-touch { display: none; }
+@media (pointer: coarse) {
+  .controls-keyboard { display: none; }
+  .controls-touch { display: inline; }
+}
+
+.joystick {
+  position: fixed;
+  width: var(--joystick-size);
+  height: var(--joystick-size);
+  transform: translate(-50%, -50%);
+  border: 2px solid #f6eedb99;
+  border-radius: 50%;
+  background: #17251e66;
+  pointer-events: none;
+  z-index: 1;
+}
+.joystick:not([hidden]) { display: grid; place-items: center; }
+.joystick[hidden] { display: none; }
+.joystick-thumb {
+  width: var(--joystick-thumb-size);
+  height: var(--joystick-thumb-size);
+  border: 1px solid #f6eedbdd;
+  border-radius: 50%;
+  background: #e6c88abf;
+  box-shadow: 0 0 0 2px #192c2180;
+}

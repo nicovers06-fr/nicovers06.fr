@@ -13,9 +13,12 @@ La position de départ actuelle est `[-1.8, 0.3679, 10.0]` en mètres dans le re
 | Mode | Commandes disponibles |
 | --- | --- |
 | Ordinateur | Cliquer dans la scène pour capturer la souris, regarder à la souris, se déplacer avec ZQSD, WASD ou les flèches, appuyer sur Échap pour libérer la souris |
+| Mobile | Poser un doigt sur la scène, puis glisser pour se déplacer. Le joystick apparaît au point de contact initial et disparaît au relâchement. |
 | VR | Sélectionner **Entrer en VR** sur un navigateur compatible. IWSDK gère le déplacement, la rotation et la téléportation depuis les commandes immersives. Le saut est désactivé. |
 
 L’application active **Entrer en VR** après confirmation de la prise en charge d’une session `immersive-vr`. En déploiement, cette fonction nécessite un navigateur WebXR et un contexte HTTPS. Le mode ordinateur reste accessible sans casque.
+
+Le joystick tactile reste invisible tant que le doigt reste immobile. Le cercle extérieur conserve son diamètre et sa position pendant le geste. Le bouton mobile reste à l’intérieur du cercle et la vitesse augmente avec son écart au centre.
 
 ## Sol et obstacles
 
