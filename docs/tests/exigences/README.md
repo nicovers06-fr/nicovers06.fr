@@ -31,7 +31,8 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 
 | ID | Action | Résultat attendu |
 | --- | --- | --- |
-| VIS-12 | Toucher la scène sur mobile, glisser au-delà du rayon du joystick et relâcher. | Le joystick apparaît au premier glissement et reste centré sur le toucher initial. Le bouton mobile reste dans le cercle. Le geste déplace le joueur, puis le joystick disparaît et le joueur s’arrête au relâchement. |
+| VIS-12 | Toucher la moitié droite sur mobile, glisser au-delà du rayon du joystick et franchir le milieu, puis relâcher. | Le joystick apparaît au premier glissement et reste centré sur le toucher initial. Le bouton mobile reste dans le cercle. Le geste déplace le joueur, puis le joystick disparaît et le joueur s’arrête au relâchement. |
+| VIS-13 | Glisser depuis la moitié gauche dans les deux axes, puis utiliser les deux moitiés avec deux doigts. | Le joystick gauche oriente la caméra dans les deux axes. Franchir le milieu conserve la fonction du geste, et les deux commandes peuvent agir simultanément. |
 
 ## Visite immersive
 

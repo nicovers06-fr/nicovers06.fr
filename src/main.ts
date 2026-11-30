@@ -233,12 +233,17 @@ function browserMovement(world: World, collision: Group, joystick: ReturnType<ty
   return { move, reset };
 }
 
-function desktopLook(world: World) {
+function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystick>) {
   const canvas = world.renderer.domElement;
   let yaw = 0;
   let pitch = -.12;
   function apply() {
     world.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  }
+  function rotate(horizontal: number, vertical: number) {
+    yaw -= horizontal;
+    pitch = Math.max(-1.43, Math.min(1.43, pitch + vertical));
+    apply();
   }
   canvas.addEventListener('pointerup', (event) => {
     if (event.pointerType === 'mouse' && event.button === 0
@@ -248,17 +253,23 @@ function desktopLook(world: World) {
   });
   document.addEventListener('mousemove', (event) => {
     if (document.pointerLockElement !== canvas || world.renderer.xr.isPresenting) return;
-    yaw -= event.movementX * .0023;
-    pitch = Math.max(-1.43, Math.min(1.43, pitch - event.movementY * .0023));
-    apply();
+    rotate(event.movementX * .0023, -event.movementY * .0023);
   });
-  return () => {
-    yaw = 0;
-    pitch = -.12;
-    if (!world.renderer.xr.isPresenting) {
-      world.camera.position.set(0, desktopEyeHeight, 0);
-      apply();
-    }
+  return {
+    move(delta: number) {
+      if (world.renderer.xr.isPresenting) return;
+      const [horizontal, vertical] = joystick.readAxes();
+      if (horizontal || vertical) rotate(horizontal * 1.85 * delta, vertical * 1.35 * delta);
+    },
+    reset() {
+      joystick.reset();
+      yaw = 0;
+      pitch = -.12;
+      if (!world.renderer.xr.isPresenting) {
+        world.camera.position.set(0, desktopEyeHeight, 0);
+        apply();
+      }
+    },
   };
 }
 
@@ -292,35 +303,45 @@ async function start() {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   }
 
-  const resetLook = desktopLook(world);
-  const joystickBase = document.querySelector<HTMLElement>('#joystick')!;
-  const joystick = mountTouchJoystick(world.renderer.domElement, joystickBase, joystickBase.querySelector('.joystick-thumb')!);
-  const movement = browserMovement(world, collision, joystick);
+  const canvas = world.renderer.domElement;
+  const moveBase = document.querySelector<HTMLElement>('#move-joystick')!;
+  const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
+  const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'right');
+  const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'left');
+  const movement = browserMovement(world, collision, moveJoystick);
+  const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {
     world.setAuthoredPlayerPosition(spawn);
     world.player.rotation.y = 0;
     movement.reset();
-    resetLook();
+    look.reset();
   };
   await world.renderer.compileAsync(world.scene, world.camera);
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   returnToPlaza();
-  world.update = (delta, elapsed) => {
+  const updateVisit = (delta: number, elapsed: number) => {
     update(Math.min(delta, 1 / 60), elapsed);
+    look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
   };
+  world.update = updateVisit;
   reset.addEventListener('click', returnToPlaza);
   world.renderer.xr.addEventListener('sessionstart', returnToPlaza);
   reset.disabled = false;
   status.hidden = true;
   controls.hidden = false;
   if (import.meta.env.MODE === 'e2e') {
+    let manualFrames = false;
+    world.update = (delta, elapsed) => {
+      if (!manualFrames) updateVisit(delta, elapsed);
+    };
     Object.defineProperties(host, {
+      useManualVisitFrames: { value: () => { manualFrames = true; } },
       readPlayerPose: { value: () => ({
         position: world.player.position.toArray(),
         forward: world.camera.getWorldDirection(new Vector3()).toArray(),
       }) },
-      stepVisit: { value: (delta = .05) => world.update(delta, performance.now() / 1000) },
+      stepVisit: { value: (delta = .05) => updateVisit(delta, performance.now() / 1000) },
     });
   }
   host.dataset.ready = 'true';

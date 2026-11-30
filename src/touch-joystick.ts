@@ -12,7 +12,7 @@ export function joystickOffset(dx: number, dy: number) {
   return { x, y, strength };
 }
 
-export function mountTouchJoystick(surface: HTMLElement, base: HTMLElement, thumb: HTMLElement) {
+export function mountTouchJoystick(surface: HTMLElement, base: HTMLElement, thumb: HTMLElement, side: 'left' | 'right') {
   base.style.setProperty('--joystick-size', `${diameter}px`);
   base.style.setProperty('--joystick-thumb-size', `${thumbDiameter}px`);
   let contact: { id: number; x: number; y: number } | undefined;
@@ -28,6 +28,8 @@ export function mountTouchJoystick(surface: HTMLElement, base: HTMLElement, thum
 
   surface.addEventListener('pointerdown', (event) => {
     if (event.pointerType !== 'touch' || contact) return;
+    const touchSide = event.clientX < window.innerWidth / 2 ? 'left' : 'right';
+    if (touchSide !== side) return;
     contact = { id: event.pointerId, x: event.clientX, y: event.clientY };
     surface.setPointerCapture(event.pointerId);
   });
