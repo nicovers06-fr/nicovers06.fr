@@ -11,9 +11,26 @@ const controls = document.querySelector<HTMLParagraphElement>('#controls')!;
 const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
-const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_du_chalet|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
+const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
 
-function pavedFloor(dallage: Object3D) {
+function walkableMesh(positions: number[], indices: number[]) {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  return new Mesh(geometry);
+}
+
+function sampleSurface(surface: Object3D) {
+  const origin = new Vector3();
+  const ray = new Raycaster(origin, new Vector3(0, -1, 0), 0, 4);
+  return (x: number, z: number, ceiling: number) => {
+    origin.set(x, ceiling, z);
+    ray.ray.origin.copy(origin);
+    return ray.intersectObject(surface, true)[0]?.point.y;
+  };
+}
+
+function pavedFloor(dallage: Object3D, surroundings: Object3D) {
   // The paving has open joints. The collision surface spans those joints.
   const bounds = new Box3().setFromObject(dallage);
   const center = bounds.getCenter(new Vector3());
@@ -27,10 +44,56 @@ function pavedFloor(dallage: Object3D) {
     positions.push(center.x + Math.cos(angle) * radius, height, center.z + Math.sin(angle) * radius);
     indices.push(0, (index + 1) % segments + 1, index + 1);
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  return new Mesh(geometry);
+  // Blend the slab into nearby ground. Leave the sections above the ravine
+  // or a retaining wall open so the apron cannot become a bridge over a drop.
+  const ground = sampleSurface(surroundings);
+  const apronWidth = .90;
+  const outerRadius = radius + apronWidth;
+  const joins: boolean[] = [];
+  for (let index = 0; index < segments; index++) {
+    const angle = index / segments * Math.PI * 2;
+    const x = center.x + Math.cos(angle) * outerRadius;
+    const z = center.z + Math.sin(angle) * outerRadius;
+    const endpoint = ground(x, z, height + .08);
+    joins.push(endpoint !== undefined && height - endpoint <= .66);
+    positions.push(x, endpoint ?? height, z);
+  }
+  for (let index = 0; index < segments; index++) {
+    const next = (index + 1) % segments;
+    if (!joins[index] || !joins[next]) continue;
+    const inside = index + 1;
+    const insideNext = next + 1;
+    indices.push(inside, insideNext, insideNext + segments, inside, insideNext + segments, inside + segments);
+  }
+  return walkableMesh(positions, indices);
+}
+
+function chaletDecks(terrain: Object3D) {
+  const ground = sampleSurface(terrain);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  // Follow the footprint of the chalet deck and the adjoining karaoke stage.
+  // Continuous floors cover the seams between the visible wooden planks.
+  for (const { left, right, front, back, height, entry } of [
+    { left: -13, right: -3.7, front: -7.4, back: -14.6, height: .87, entry: [-10.24, -4.36, -6.13] },
+    { left: -15.5, right: -10.1, front: -5.9, back: -9.3, height: .74, entry: [-15.45, -10.13, -5.05] },
+  ]) {
+    const offset = positions.length / 3;
+    positions.push(left, height, front, right, height, front, right, height, back, left, height, back);
+    indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
+
+    // Cover the steps along the front entrance with a walkable slope.
+    const [start, end, approach] = entry;
+    const strip = positions.length / 3;
+    for (let i = 0; i <= 4; i++) {
+      const x = MathUtils.lerp(start, end, i / 4);
+      positions.push(x, ground(x, approach, height) ?? height - .40, approach, x, height, front - .12);
+    }
+    for (let i = strip; i < strip + 8; i += 2) {
+      indices.push(i, i + 2, i + 3, i, i + 3, i + 1);
+    }
+  }
+  return walkableMesh(positions, indices);
 }
 
 function mountCollision(world: World, landscape: Group, spawn: Vector3) {
@@ -40,12 +103,12 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   landscape.updateMatrixWorld(true);
   const plaza = landscape.getObjectByName('Parvis_circulaire_pavé');
   const terrace = landscape.getObjectByName('Terrasse_des_portails_·_dallage');
+  const terrain = landscape.getObjectByName('Vallée_·_relief,_berges_et_ravin');
   const stairs = landscape.getObjectByName('Collision_escalier_terrasse');
   const bridge = landscape.getObjectByName('Collision_tablier_passerelle');
-  if (!plaza || !terrace || !(stairs instanceof Mesh) || !(bridge instanceof Mesh)) {
+  if (!plaza || !terrace || !terrain || !(stairs instanceof Mesh) || !(bridge instanceof Mesh)) {
     throw new Error('Dallage, accès à la terrasse ou passerelle absent du modèle');
   }
-  collision.add(pavedFloor(plaza), pavedFloor(terrace));
   for (const surface of [stairs, bridge]) {
     surface.visible = false;
     const collider = new Mesh(surface.geometry);
@@ -65,6 +128,10 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
     collider.matrix.copy(object.matrixWorld);
     collision.add(collider);
   });
+  collision.updateMatrixWorld(true);
+  const plazaFloor = pavedFloor(plaza, collision);
+  const terraceFloor = pavedFloor(terrace, collision);
+  collision.add(plazaFloor, terraceFloor, chaletDecks(terrain));
   collision.updateMatrixWorld(true);
   const down = new Raycaster(spawn.clone().add(new Vector3(0, .25, 0)), new Vector3(0, -1, 0), 0, .55);
   if (!down.intersectObject(collision, true).length) {
@@ -245,7 +312,7 @@ async function start() {
         position: world.player.position.toArray(),
         forward: world.camera.getWorldDirection(new Vector3()).toArray(),
       }) },
-      stepVisit: { value: () => world.update(.05, performance.now() / 1000) },
+      stepVisit: { value: (delta = .05) => world.update(delta, performance.now() / 1000) },
     });
   }
   host.dataset.ready = 'true';

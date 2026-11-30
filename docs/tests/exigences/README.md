@@ -25,7 +25,7 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 | VIS-08 | Ouvrir la visite dans la configuration où la scène est indisponible. | Un message **Impossible de charger la vallée** s’affiche et la visite ne passe pas à l’état prêt. |
 | VIS-09 | Monter l’escalier en pierre depuis le sentier, traverser le palier au centre puis près de chaque bord, et redescendre. | Le joueur atteint le dallage et peut continuer jusqu’au centre de la terrasse. Les trois passages restent franchissables dans les deux sens, sans arrêt au raccord ni chute sous le dallage. |
 | VIS-10 | Quitter le sentier principal par l’accès au pont, traverser le ruisseau, puis revenir par le pont. | Le joueur monte sur le tablier depuis chaque rive et rejoint la rive opposée sans tomber entre les planches ni rester bloqué à un raccord. |
-| VIS-11 | Descendre du parvis côté sentier, puis revenir à pied vers la rose des vents. | Le joueur franchit automatiquement le rebord à la remontée et retrouve le dallage. |
+| VIS-11 | Descendre des deux places à rose des vents et de la terrasse du chalet, puis remonter à pied. | Le joueur franchit le raccord à la remontée et retrouve la surface de départ sur les trois accès. |
 
 ## Visite immersive
 

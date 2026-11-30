@@ -35,9 +35,17 @@ Fonctionnalité: Découvrir la vallée alpine
     Alors je retrouve la rive du parvis
 
   @E2E-01 @CT-VIS-11
-  Scénario: Remonter sur la rose des vents après avoir quitté le parvis
+  Plan du scénario: Redescendre et remonter sur <accès>
     Étant donné un affichage de recette sans rendu continu
+    Et un départ pour tester « <accès> »
     Et que j’ouvre la visite sur ordinateur
-    Quand je descends du parvis côté sentier
-    Et que j’avance de nouveau vers le parvis
-    Alors je franchis automatiquement la marche et retrouve le dallage
+    Quand je quitte le dallage avec des pas de simulation à 60 images par seconde
+    Et que je reviens à pied sur le dallage
+    Alors je retrouve la surface de départ
+
+    Exemples:
+      | accès                      |
+      | le parvis côté sentier     |
+      | le parvis côté ouest       |
+      | le belvédère des portails  |
+      | la terrasse du chalet     |

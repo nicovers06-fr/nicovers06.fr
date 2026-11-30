@@ -95,16 +95,16 @@ Given('un départ sur le chemin qui mène au pont', async function () {
     route.fulfill({ json: { position: [.48, .20, -5.45] } }));
 });
 
-function advanceUntil(page, axis, target, direction) {
-  return page.locator('#scene').evaluate((scene, { axis, target, direction }) => {
+function advanceUntil(page, axis, target, direction, delta = .05) {
+  return page.locator('#scene').evaluate((scene, { axis, target, direction, delta }) => {
     let pose = scene.readPlayerPose();
-    for (let frame = 0; frame < 145 && (pose.position[axis] - target) * direction < 0; frame++) {
-      scene.stepVisit();
+    for (let frame = 0; frame < Math.ceil(8 / delta) && (pose.position[axis] - target) * direction < 0; frame++) {
+      scene.stepVisit(delta);
       pose = scene.readPlayerPose();
       if (pose.position[1] < -.30) throw new Error('Le joueur est tombé dans le ravin');
     }
     return pose;
-  }, { axis, target, direction });
+  }, { axis, target, direction, delta });
 }
 
 async function reachBank(page, key, target, direction) {
@@ -135,31 +135,47 @@ Then('je retrouve la rive du parvis', function () {
   assert(x <= .65 && y > -.30 && Math.abs(z + 5.45) < .20);
 });
 
-When('je descends du parvis côté sentier', async function () {
+const accessCases = {
+  'le parvis côté sentier': { axis: 2, lower: 2.70, upper: 4.35, direction: -1, out: 'ArrowUp', back: 'ArrowDown' },
+  'le parvis côté ouest': { axis: 0, lower: -9.10, upper: -7.3, direction: -1, out: 'ArrowLeft', back: 'ArrowRight' },
+  'le belvédère des portails': { start: [1.7, 3.075, -18.1], axis: 2, lower: -14.73, upper: -17.2, direction: 1, out: 'ArrowDown', back: 'ArrowUp' },
+  'la terrasse du chalet': { start: [-6.9, .905, -8.15], axis: 2, lower: -6.10, upper: -8.1, direction: 1, out: 'ArrowDown', back: 'ArrowUp' },
+};
+
+Given(/^un départ pour tester « (.+) »$/, async function (name) {
+  this.access = accessCases[name];
+  assert(this.access, `Accès inconnu dans le scénario · ${name}`);
+  if (this.access.start) {
+    await this.page.route('**/assets/spawn.json', route => route.fulfill({ json: { position: this.access.start } }));
+  }
+});
+
+async function walkAt60Hz(page, key, axis, target, direction) {
+  await page.keyboard.down(key);
+  try {
+    return await advanceUntil(page, axis, target, direction, 1 / 60);
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+
+When('je quitte le dallage avec des pas de simulation à 60 images par seconde', async function () {
+  const { out, axis, lower, direction } = this.access;
   this.plazaPose = await readPose(this.page);
-  await this.page.keyboard.down('ArrowUp');
-  try {
-    this.lowerPose = await advanceUntil(this.page, 2, 3.48, -1);
-  } finally {
-    await this.page.keyboard.up('ArrowUp');
-  }
-  assert(this.lowerPose.position[2] <= 3.48);
-  assert(this.plazaPose.position[1] - this.lowerPose.position[1] > .45,
-    'Le joueur doit descendre du dallage avant de tenter de remonter');
+  const pose = await walkAt60Hz(this.page, out, axis, lower, direction);
+  assert((pose.position[axis] - lower) * direction >= 0, `La descente est bloquée à ${pose.position}`);
+  assert(this.plazaPose.position[1] - pose.position[1] > .12, 'Le joueur doit quitter le dallage avant de remonter');
 });
 
-When('j’avance de nouveau vers le parvis', async function () {
-  await this.page.keyboard.down('ArrowDown');
-  try {
-    this.upperPose = await advanceUntil(this.page, 2, 4.35, 1);
-  } finally {
-    await this.page.keyboard.up('ArrowDown');
-  }
+When('je reviens à pied sur le dallage', async function () {
+  const { back, axis, upper, direction } = this.access;
+  this.upperPose = await walkAt60Hz(this.page, back, axis, upper, -direction);
 });
 
-Then('je franchis automatiquement la marche et retrouve le dallage', function () {
-  const [, height, z] = this.upperPose.position;
-  assert(z >= 4.35, `Le joueur reste bloqué devant le rebord à z=${z}`);
-  assert(Math.abs(height - this.plazaPose.position[1]) < .07,
-    'Le joueur doit retrouver la hauteur du dallage');
+Then('je retrouve la surface de départ', function () {
+  const { axis, upper, direction } = this.access;
+  const { position } = this.upperPose;
+  assert((position[axis] - upper) * -direction >= 0, `La remontée est bloquée à ${position}`);
+  assert(Math.abs(position[1] - this.plazaPose.position[1]) < .08,
+    `Le joueur doit retrouver la hauteur du dallage · ${position}`);
 });
