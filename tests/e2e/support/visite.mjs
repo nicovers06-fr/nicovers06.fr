@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { PNG } from 'pngjs';
 
 export async function waitForVisit(page) {
   await page.waitForFunction(() => {
@@ -12,30 +11,13 @@ export async function waitForVisit(page) {
   assert(await page.getByRole('button', { name: 'Retour au parvis' }).isEnabled());
 }
 
-async function viewOfValley(page) {
-  const bounds = await page.locator('#scene canvas').boundingBox();
-  assert(bounds, 'La scène doit être visible');
-  return PNG.sync.read(await page.screenshot({
-    timeout: 65_000,
-    clip: {
-      x: Math.floor(bounds.width * .27),
-      y: Math.floor(bounds.height * .27),
-      width: Math.floor(bounds.width * .46),
-      height: Math.floor(bounds.height * .51),
-    },
-  }));
-}
+const readPose = (page) => page.locator('#scene').evaluate(scene => scene.readPlayerPose());
 
-function changedPixels(first, second) {
-  assert.equal(first.width, second.width);
-  assert.equal(first.height, second.height);
-  let changes = 0;
-  for (let i = 0; i < first.data.length; i += 4) {
-    const distance = Math.max(...[0, 1, 2].map(channel => Math.abs(first.data[i + channel] - second.data[i + channel])));
-    if (distance > 24) changes++;
-  }
-  return changes / (first.width * first.height);
-}
+Given('un affichage de recette sans rendu continu', async function () {
+  await this.page.addInitScript(() => {
+    window.__IWSDK_RENDER_MODE = 'on-demand';
+  });
+});
 
 Given('la VR immersive est indisponible', async function () {
   await this.page.addInitScript(() => Object.defineProperty(navigator, 'xr', {
@@ -77,20 +59,23 @@ Then('la scène est utilisable sur ordinateur', async function () {
 });
 
 When('j’avance depuis le parvis', async function () {
-  this.initialView = await viewOfValley(this.page);
+  const spawn = await this.page.evaluate(async () => (await (await fetch('/assets/spawn.json')).json()).position);
+  this.initialPose = await readPose(this.page);
+  assert(this.initialPose.position.every((coordinate, index) => Math.abs(coordinate - spawn[index]) < .07),
+    'Le joueur doit apparaître au centre du parvis');
   await this.page.keyboard.down('ArrowUp');
   try {
-    for (let frame = 0; frame < 8; frame++) {
-      this.movedView = await viewOfValley(this.page);
-      if (changedPixels(this.initialView, this.movedView) > .15) break;
-    }
+    this.movedPose = await advanceUntil(this.page, 2, this.initialPose.position[2] - .5, -1);
   } finally {
     await this.page.keyboard.up('ArrowUp');
   }
 });
 
-Then('le paysage se rapproche à l’écran', function () {
-  assert(changedPixels(this.initialView, this.movedView) > .15, 'La marche doit modifier visiblement la vue initiale');
+Then('le joueur avance vers le sentier', function () {
+  const [startX, , startZ] = this.initialPose.position;
+  const [movedX, , movedZ] = this.movedPose.position;
+  assert(movedZ < startZ - .5 && Math.abs(movedX - startX) < .25,
+    'Le joueur doit avancer vers le sentier dans l’axe de départ');
 });
 
 When('je clique sur « Retour au parvis »', async function () {
@@ -98,6 +83,54 @@ When('je clique sur « Retour au parvis »', async function () {
 });
 
 Then('je retrouve la vue d’arrivée', async function () {
-  const restored = await viewOfValley(this.page);
-  assert(changedPixels(this.initialView, restored) < .10, 'Le retour doit restaurer le cadrage initial');
+  const restored = await readPose(this.page);
+  assert(restored.position.every((coordinate, index) => Math.abs(coordinate - this.initialPose.position[index]) < .07),
+    'Le retour doit restaurer le point de départ');
+  assert(restored.forward.every((coordinate, index) => Math.abs(coordinate - this.initialPose.forward[index]) < .01),
+    'Le retour doit restaurer l’orientation initiale');
+});
+
+Given('un départ sur le chemin qui mène au pont', async function () {
+  await this.page.route('**/assets/spawn.json', route =>
+    route.fulfill({ json: { position: [.48, .20, -5.45] } }));
+});
+
+function advanceUntil(page, axis, target, direction) {
+  return page.locator('#scene').evaluate((scene, { axis, target, direction }) => {
+    let pose = scene.readPlayerPose();
+    for (let frame = 0; frame < 145 && (pose.position[axis] - target) * direction < 0; frame++) {
+      scene.stepVisit();
+      pose = scene.readPlayerPose();
+      if (pose.position[1] < -.30) throw new Error('Le joueur est tombé dans le ravin');
+    }
+    return pose;
+  }, { axis, target, direction });
+}
+
+async function reachBank(page, key, target, direction) {
+  await page.keyboard.down(key);
+  try {
+    return await advanceUntil(page, 0, target, direction);
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+
+When('je traverse le pont jusqu’à l’autre rive', async function () {
+  // With the default view facing north, moving right follows the bridge east.
+  this.bankPose = await reachBank(this.page, 'ArrowRight', 16.9, 1);
+});
+
+Then('j’atteins la rive opposée', function () {
+  const [x, y, z] = this.bankPose.position;
+  assert(x >= 16.9 && y > -.30 && Math.abs(z + 5.45) < .20);
+});
+
+When('je retraverse le pont vers le sentier', async function () {
+  this.bankPose = await reachBank(this.page, 'ArrowLeft', .65, -1);
+});
+
+Then('je retrouve la rive du parvis', function () {
+  const [x, y, z] = this.bankPose.position;
+  assert(x <= .65 && y > -.30 && Math.abs(z + 5.45) < .20);
 });

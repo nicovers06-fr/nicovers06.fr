@@ -8,7 +8,7 @@ let origin;
 setDefaultTimeout(120_000);
 
 BeforeAll(async function () {
-  server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
+  server = await preview({ build: { outDir: '.test-results/site' }, preview: { host: '127.0.0.1', port: 0 } });
   origin = `http://127.0.0.1:${server.httpServer.address().port}`;
   browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,

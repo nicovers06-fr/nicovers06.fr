@@ -15,7 +15,8 @@ Chaque plan suit un parcours complet. Exécuter les étapes dans l’ordre et co
 | 3 | Quitter le parvis par les pavés, suivre le sentier vers le chalet, puis vérifier le passage devant son mur latéral. | [CT-VIS-05 et CT-VIS-06](../cas/visite.md) |
 | 4 | Monter sur le dallage et redescendre en testant le centre et les deux bords du palier, puis remonter sur la terrasse. | [CT-VIS-09](../cas/visite.md) |
 | 5 | Observer les trois portails et le ruisseau depuis la terrasse. | [CT-SCN-03](../cas/scene.md) |
-| 6 | Revenir à l’étoile par la commande de retour et vérifier la vue initiale. | [CT-VIS-07](../cas/visite.md) |
+| 6 | Rejoindre le pont, traverser le ruisseau et revenir par le même chemin. | [CT-VIS-10](../cas/visite.md) |
+| 7 | Revenir à l’étoile par la commande de retour et vérifier la vue initiale. | [CT-VIS-07](../cas/visite.md) |
 
 **Fin attendue** — Le joueur est revenu au point de départ après avoir exploré la carte et identifié les principaux repères.
 
@@ -63,6 +64,6 @@ Pour chaque plan, relever la version, l’URL, le navigateur ou casque, la date 
 
 ## Automatisation
 
-Les [scénarios Gherkin](../../../tests/e2e/features) couvrent le déplacement et le retour à la vue d’arrivée sur ordinateur, l’ouverture et la réouverture d’une session VR émulée, la navigation dans les ADR et les commandes des diagrammes, ainsi que l’absence de VR et un échec de chargement.
+Les [scénarios Gherkin](../../../tests/e2e/features) couvrent le déplacement et le retour à la vue d’arrivée sur ordinateur, la traversée du pont dans les deux sens, l’ouverture et la réouverture d’une session VR émulée, la navigation dans les ADR et les commandes des diagrammes, ainsi que l’absence de VR et un échec de chargement.
 
 La position exacte sur l’étoile, l’inspection du décor, le passage des joints, le blocage devant un mur, les passages au palier et les commandes de déplacement en VR restent des contrôles de recette manuelle. Consulter les [commandes de test](../../../README.md#tests) pour lancer les suites.

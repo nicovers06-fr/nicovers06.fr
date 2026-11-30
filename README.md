@@ -50,7 +50,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Vitest vérifie la lecture du point de départ et les commandes de déplacement. Les scénarios Gherkin en français se trouvent dans `tests/e2e/features/`. Cucumber exécute leurs étapes avec Playwright sur le build statique. Un serveur local est lancé et arrêté par le test. La VR utilise un Quest 3 émulé avec IWER.
+Vitest vérifie la lecture du point de départ et les commandes de déplacement. Les scénarios Gherkin en français se trouvent dans `tests/e2e/features/`. Cucumber exécute leurs étapes avec Playwright sur le build statique de recette, généré dans `.test-results/site/`. Les scénarios du parvis et du pont vérifient la position et l’orientation du joueur à pas de simulation fixes. Ces commandes de recette sont disponibles uniquement dans ce build. Un serveur local est lancé et arrêté par le test. La VR utilise un Quest 3 émulé avec IWER.
 
 Sur la machine cloud, utiliser le Chromium installé pour Playwright et les mêmes options de compilation Mermaid que pour le build.
 

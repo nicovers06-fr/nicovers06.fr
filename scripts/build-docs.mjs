@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'docs');
-const output = path.join(root, 'dist/docs');
+const output = path.resolve(root, process.argv[2] ?? 'dist', 'docs');
 const repo = 'https://github.com/nicovers06-fr/nicovers06.fr/blob/main/';
 const require = createRequire(import.meta.url);
 const escape = (value) => value.replace(/[&<>"']/g, (char) => (
@@ -189,7 +189,7 @@ try {
   for (const name of ['docs.css', 'diagrams.js']) {
     await copyFile(new URL('docs/' + name, import.meta.url), path.join(output, '_assets', name));
   }
-  console.log(`Documentation statique générée · ${documents.size} pages dans dist/docs/`);
+  console.log(`Documentation statique générée · ${documents.size} pages dans ${path.relative(root, output)}/`);
 } finally {
   await diagrams?.close();
 }

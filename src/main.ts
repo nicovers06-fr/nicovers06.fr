@@ -11,7 +11,7 @@ const controls = document.querySelector<HTMLParagraphElement>('#controls')!;
 const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
-const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Passerelle_·_tablier|Terrasse_du_chalet|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
+const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_du_chalet|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
 
 function pavedFloor(dallage: Object3D) {
   // The paving has open joints. The collision surface spans those joints.
@@ -40,16 +40,19 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   landscape.updateMatrixWorld(true);
   const plaza = landscape.getObjectByName('Parvis_circulaire_pavé');
   const terrace = landscape.getObjectByName('Terrasse_des_portails_·_dallage');
-  const approach = landscape.getObjectByName('Collision_escalier_terrasse');
-  if (!plaza || !terrace || !(approach instanceof Mesh)) {
-    throw new Error('Dallage ou accès à la terrasse absent du modèle');
+  const stairs = landscape.getObjectByName('Collision_escalier_terrasse');
+  const bridge = landscape.getObjectByName('Collision_tablier_passerelle');
+  if (!plaza || !terrace || !(stairs instanceof Mesh) || !(bridge instanceof Mesh)) {
+    throw new Error('Dallage, accès à la terrasse ou passerelle absent du modèle');
   }
   collision.add(pavedFloor(plaza), pavedFloor(terrace));
-  approach.visible = false;
-  const stairCollider = new Mesh(approach.geometry);
-  stairCollider.matrixAutoUpdate = false;
-  stairCollider.matrix.copy(approach.matrixWorld);
-  collision.add(stairCollider);
+  for (const surface of [stairs, bridge]) {
+    surface.visible = false;
+    const collider = new Mesh(surface.geometry);
+    collider.matrixAutoUpdate = false;
+    collider.matrix.copy(surface.matrixWorld);
+    collision.add(collider);
+  }
   landscape.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     let owner: Object3D = object;
@@ -194,6 +197,15 @@ async function start() {
   reset.disabled = false;
   status.hidden = true;
   controls.hidden = false;
+  if (import.meta.env.MODE === 'e2e') {
+    Object.defineProperties(host, {
+      readPlayerPose: { value: () => ({
+        position: world.player.position.toArray(),
+        forward: world.camera.getWorldDirection(new Vector3()).toArray(),
+      }) },
+      stepVisit: { value: () => world.update(.05, performance.now() / 1000) },
+    });
+  }
   host.dataset.ready = 'true';
 
   const supportsVR = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
