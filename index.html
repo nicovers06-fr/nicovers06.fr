@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#182620">
+    <link rel="icon" href="data:,">
+    <title>Portfolio XR · Vallée alpine</title>
+  </head>
+  <body>
+    <main id="scene" aria-label="Vallée alpine en 3D"></main>
+    <header class="bar">
+      <div class="identity">Portfolio XR <span>Vallée alpine</span></div>
+      <div class="actions">
+        <button id="reset" type="button" disabled>Retour au parvis</button>
+        <button id="enter" type="button" disabled>Entrer en VR</button>
+      </div>
+    </header>
+    <p id="status" role="status">Chargement de la vallée…</p>
+    <p id="controls" hidden>Cliquez dans la scène pour regarder · ZQSD, WASD ou flèches pour avancer · Échap pour libérer la souris</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
