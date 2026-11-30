@@ -19,10 +19,11 @@ L’application active **Entrer en VR** après confirmation de la prise en charg
 
 ## Sol et obstacles
 
-Le groupe de collision invisible comprend le relief, les sentiers, les marches, le tablier du pont, les terrasses, les greens et l’enveloppe du chalet. Un disque continu couvre les joints des pavés du parvis. Sur ordinateur, un rayon horizontal contrôle les obstacles et un rayon descendant recherche le sol du prochain pas. En VR, les mêmes surfaces sont enregistrées auprès de `LocomotionEnvironment`.
+Le groupe de collision invisible comprend le relief, les sentiers, les marches, le tablier du pont, les terrasses, les greens et l’enveloppe du chalet. Des surfaces continues couvrent les joints du parvis et du dallage de la terrasse. L’escalier en pierre remplace le dernier tronçon du sentier et débouche au niveau des portails. Sa surface de collision suit la pente des marches. Sur ordinateur, un rayon horizontal contrôle les obstacles et un rayon descendant recherche le sol du prochain pas. En VR, les mêmes surfaces sont enregistrées auprès de `LocomotionEnvironment`.
 
 ## Vérification manuelle
 
 1. Charger l’application et vérifier que la première vue part du centre de l’étoile, face au sentier.
 2. Avancer depuis le parvis, orienter la caméra, puis cliquer sur **Retour au parvis**. Vérifier le retour à la position et à l’orientation initiales.
-3. Sur Quest Browser ou avec un émulateur WebXR, entrer en VR et vérifier que la session place le joueur au parvis.
+3. Suivre le sentier jusqu’aux marches en pierre. Monter jusqu’au dallage des portails, puis redescendre vers le sentier. Vérifier que la jonction est franchissable dans les deux sens.
+4. Sur Quest Browser ou avec un émulateur WebXR, entrer en VR et vérifier que la session place le joueur au parvis.

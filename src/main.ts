@@ -11,11 +11,11 @@ const controls = document.querySelector<HTMLParagraphElement>('#controls')!;
 const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
-const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Escalier_sinueux|Passerelle_·_tablier|Terrasse_du_chalet|Terrasse_des_portails|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
+const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Passerelle_·_tablier|Terrasse_du_chalet|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
 
-function plazaCollider(plaza: Object3D) {
+function pavedFloor(dallage: Object3D) {
   // The paving has open joints. The collision surface spans those joints.
-  const bounds = new Box3().setFromObject(plaza);
+  const bounds = new Box3().setFromObject(dallage);
   const center = bounds.getCenter(new Vector3());
   const radius = Math.min(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) / 2;
   const height = bounds.max.y - .018;
@@ -39,8 +39,17 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   collision.visible = false;
   landscape.updateMatrixWorld(true);
   const plaza = landscape.getObjectByName('Parvis_circulaire_pavé');
-  if (!plaza) throw new Error('Dallage du parvis absent du modèle');
-  collision.add(plazaCollider(plaza));
+  const terrace = landscape.getObjectByName('Terrasse_des_portails_·_dallage');
+  const approach = landscape.getObjectByName('Collision_escalier_terrasse');
+  if (!plaza || !terrace || !(approach instanceof Mesh)) {
+    throw new Error('Dallage ou accès à la terrasse absent du modèle');
+  }
+  collision.add(pavedFloor(plaza), pavedFloor(terrace));
+  approach.visible = false;
+  const stairCollider = new Mesh(approach.geometry);
+  stairCollider.matrixAutoUpdate = false;
+  stairCollider.matrix.copy(approach.matrixWorld);
+  collision.add(stairCollider);
   landscape.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     let owner: Object3D = object;
