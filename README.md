@@ -61,3 +61,32 @@ XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp PUPPETEER_NO_SANDBOX=1 PLAYWRIGHT_CHROM
 Pour rejouer un parcours après compilation, utiliser par exemple `npx cucumber-js --config cucumber.mjs --tags @E2E-03` avec les paramètres Chromium adaptés à la machine.
 
 Les [plans de recette](docs/tests/plans-e2e/README.md) détaillent les contrôles à compléter en test manuel, notamment l’inspection du décor, les collisions et les déplacements sur casque.
+
+### Rapports de tests
+
+Les rapports Markdown sont générés dans `docs/tests/rapports/` à partir des résultats JSON. Git ignore les deux dossiers de résultats. Le build ajoute les pages HTML sous `/docs/tests/rapports/` et un lien depuis l’index de la documentation lorsqu’un rapport existe.
+
+```sh
+mkdir -p .test-results
+npm run test:unit -- --reporter=json --outputFile=.test-results/unit.json
+npm run test:e2e -- --format json:.test-results/e2e.json
+npm run test:reports
+npm run build
+```
+
+Sur la machine cloud, appliquer aux commandes de build et E2E les variables Chromium indiquées plus haut. Si une suite échoue, lancer quand même `npm run test:reports` pour consulter le détail. La commande produit les rapports avant de signaler l’échec.
+
+### Déploiement GitHub Actions
+
+Le workflow **Tester et déployer** se lance à chaque push sur `main` et peut être déclenché manuellement sur cette branche. Il lance les deux suites, conserve leurs rapports Markdown en artefact GitHub Actions et déploie le build final après leur réussite.
+
+Configurer les secrets suivants dans **Settings → Secrets and variables → Actions**.
+
+| Secret | Valeur attendue |
+| --- | --- |
+| `SCP_HOST` | Hôte SSH joignable depuis le runner GitHub |
+| `SCP_USERNAME` | Compte SSH avec accès en écriture à la destination |
+| `SCP_PASSWORD` | Mot de passe SSH du compte |
+| `SCP_TARGET` | Chemin du répertoire distant servi par l’hébergement |
+
+Le transfert utilise le port SSH standard 22. À chaque déploiement, SCP supprime entièrement le répertoire défini par `SCP_TARGET` avant d’y extraire le contenu de `dist/`. Utiliser un dossier dédié au site, car tous les fichiers présents dans ce dossier seront supprimés.

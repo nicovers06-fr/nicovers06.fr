@@ -1,0 +1,74 @@
+name: Tester et déployer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      PUPPETEER_NO_SANDBOX: '1'
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances et Chromium
+        id: install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          CHROMIUM="$(node --input-type=module -e "import { chromium } from 'playwright'; console.log(chromium.executablePath())")"
+          printf 'PUPPETEER_EXECUTABLE_PATH=%s\n' "$CHROMIUM" >> "$GITHUB_ENV"
+          mkdir -p .test-results
+
+      - name: Tests unitaires
+        run: npm run test:unit -- --reporter=json --outputFile=.test-results/unit.json
+
+      - name: Tests E2E sur le build de recette
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:e2e -- --format json:.test-results/e2e.json
+
+      - name: Générer les rapports Markdown
+        id: reports
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:reports
+
+      - name: Conserver les rapports de recette
+        if: ${{ !cancelled() && steps.reports.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-de-tests
+          path: docs/tests/rapports/
+          if-no-files-found: error
+
+      - name: Compiler l’application et les rapports HTML
+        run: npm run build
+
+      - name: Déployer le contenu de dist
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.SCP_HOST }}
+          username: ${{ secrets.SCP_USERNAME }}
+          password: ${{ secrets.SCP_PASSWORD }}
+          target: ${{ secrets.SCP_TARGET }}
+          source: 'dist/*'
+          strip_components: 1
+          rm: true
+          overwrite: true

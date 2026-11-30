@@ -33,6 +33,12 @@ for (const file of await markdownFiles(source)) {
   documents.set(relative, { route, title, content });
 }
 
+const reportIndex = 'tests/rapports/README.md';
+if (documents.has(reportIndex)) {
+  documents.get('README.md').content +=
+    '\n## Rapports de tests\n\n[Consulter les résultats automatisés](tests/rapports/README.md).\n';
+}
+
 function relativeUrl(from, to) {
   return path.posix.relative(path.posix.dirname(from), to) || './';
 }
