@@ -1,0 +1,16 @@
+# Cas de tests · Visite sur ordinateur
+
+[Index des cas](README.md) · [Exigences](../exigences/README.md)
+
+Utiliser un navigateur de bureau avec souris et clavier et une version accessible du site. Pour un cas qui vérifie le premier démarrage, ouvrir la visite dans un nouvel onglet. Pour les déplacements, attendre que **Retour au parvis** soit actif.
+
+| Cas | État de départ et étapes | Critère de réussite |
+| --- | --- | --- |
+| CT-VIS-01 | Ouvrir la visite. Observer la zone d’état pendant l’attente. Lorsque la scène apparaît, relever l’aide et l’état du bouton de retour. | Le chargement est signalé, puis le message disparaît. Le décor et l’aide s’affichent et **Retour au parvis** devient actif. |
+| CT-VIS-02 | Ouvrir la visite et observer la vue avant de bouger. Cliquer dans la scène et incliner le regard vers le sol en restant immobile. | Le sentier est dans l’axe de la vue initiale. L’étoile est sous le joueur, à son centre. |
+| CT-VIS-03 | Cliquer sur une zone dégagée de la scène. Déplacer la souris à droite puis vers le haut. Appuyer sur Échap et répéter le mouvement. | Le regard tourne pendant la capture. Après Échap, le pointeur est visible et le regard reste fixe quand le pointeur se déplace. |
+| CT-VIS-04 | Sur le parvis, viser un repère fixe. Appuyer successivement sur chaque flèche en relâchant entre deux actions. Refaire avec ZQSD sur AZERTY ou WASD sur QWERTY. | Le joueur avance, recule et se déplace latéralement selon la vue. Après relâchement, la translation commandée cesse. |
+| CT-VIS-05 | Revenir au parvis, regarder légèrement vers le sol et marcher vers la sortie du parvis en franchissant plusieurs joints. | Le joueur franchit les joints et rejoint le sentier sans passer sous les pavés. |
+| CT-VIS-06 | Rejoindre le chalet, se placer devant une section pleine d’un mur latéral, puis maintenir la commande d’avance à angle droit. | Le joueur atteint le mur et s’arrête de ce côté malgré la commande maintenue. |
+| CT-VIS-07 | Marcher jusqu’au sentier et tourner le regard vers le mini-golf. Libérer la souris avec Échap si nécessaire et cliquer sur **Retour au parvis**. Regarder le sol pour confirmer la position. | Dès le retour, la vue retrouve le sentier. L’étoile est sous le joueur et le bouton reste utilisable. |
+| CT-VIS-08 | Dans une version de recette où la vallée est indisponible, ouvrir la visite et attendre le résultat du chargement. Revenir ensuite à la version normale. | Le message commence par **Impossible de charger la vallée** et **Retour au parvis** reste désactivé. |

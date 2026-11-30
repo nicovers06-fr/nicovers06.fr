@@ -1,0 +1,28 @@
+# Visite et locomotion
+
+[Documentation](../README.md) · [Code de la visite](../../src/main.ts) · [ADR sur le spawn et les collisions](../adrs/0003-spawn-et-collisions.md)
+
+## Démarrage et point d’arrivée
+
+L’application affiche un état de chargement pendant la lecture de `spawn.json`, le chargement du GLB et la préparation du rendu et des collisions. Si l’initialisation échoue, une erreur apparaît dans la zone d’état.
+
+La position de départ actuelle est `[-1.8, 0.3679, 10.0]` en mètres dans le repère glTF, avec Y vertical. Elle place le joueur au centre de la rose des vents du parvis, orienté vers le sentier. La caméra sur ordinateur se situe à 1,65 m au-dessus de l’origine du joueur, avec une légère inclinaison vers le sol. Le bouton **Retour au parvis** replace le joueur au point de départ et rétablit cette orientation. L’entrée en session immersive réapplique aussi le point de départ.
+
+## Commandes
+
+| Mode | Commandes disponibles |
+| --- | --- |
+| Ordinateur | Cliquer dans la scène pour capturer la souris, regarder à la souris, se déplacer avec ZQSD, WASD ou les flèches, appuyer sur Échap pour libérer la souris |
+| VR | Sélectionner **Entrer en VR** sur un navigateur compatible. IWSDK gère le déplacement, la rotation et la téléportation depuis les commandes immersives. Le saut est désactivé. |
+
+L’application active **Entrer en VR** après confirmation de la prise en charge d’une session `immersive-vr`. En déploiement, cette fonction nécessite un navigateur WebXR et un contexte HTTPS. Le mode ordinateur reste accessible sans casque.
+
+## Sol et obstacles
+
+Le groupe de collision invisible comprend le relief, les sentiers, les marches, le tablier du pont, les terrasses, les greens et l’enveloppe du chalet. Un disque continu couvre les joints des pavés du parvis. Sur ordinateur, un rayon horizontal contrôle les obstacles et un rayon descendant recherche le sol du prochain pas. En VR, les mêmes surfaces sont enregistrées auprès de `LocomotionEnvironment`.
+
+## Vérification manuelle
+
+1. Charger l’application et vérifier que la première vue part du centre de l’étoile, face au sentier.
+2. Avancer depuis le parvis, orienter la caméra, puis cliquer sur **Retour au parvis**. Vérifier le retour à la position et à l’orientation initiales.
+3. Sur Quest Browser ou avec un émulateur WebXR, entrer en VR et vérifier que la session place le joueur au parvis.

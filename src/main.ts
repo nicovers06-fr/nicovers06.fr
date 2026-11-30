@@ -2,9 +2,8 @@ import { LocomotionEnvironment, SessionMode, World } from '@iwsdk/core';
 import { Box3, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, Object3D, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
 import './style.css';
-
-type Coordinates = [number, number, number];
 
 const host = document.querySelector<HTMLElement>('#scene')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -13,16 +12,6 @@ const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
 const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Escalier_sinueux|Passerelle_·_tablier|Terrasse_du_chalet|Terrasse_des_portails|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
-
-async function loadSpawn(): Promise<Coordinates> {
-  const response = await fetch(asset('spawn.json'));
-  if (!response.ok) throw new Error(`Position de départ · HTTP ${response.status}`);
-  const { position } = await response.json();
-  if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) {
-    throw new Error('Position de départ invalide');
-  }
-  return position as Coordinates;
-}
 
 function plazaCollider(plaza: Object3D) {
   // The paving has open joints. The collision surface spans those joints.
@@ -74,13 +63,9 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
 }
 
 function desktopMovement(world: World, collision: Group) {
-  const bindings: Record<string, [number, number]> = {
-    KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
-    KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
-  };
   const pressed = new Set<string>();
   window.addEventListener('keydown', (event) => {
-    if (bindings[event.code] && !world.renderer.xr.isPresenting) {
+    if (isMovementKey(event.code) && !world.renderer.xr.isPresenting) {
       event.preventDefault();
       pressed.add(event.code);
     }
@@ -100,12 +85,7 @@ function desktopMovement(world: World, collision: Group) {
 
   return (delta: number) => {
     if (world.renderer.xr.isPresenting || !pressed.size) return;
-    let x = 0;
-    let z = 0;
-    for (const key of pressed) {
-      x += bindings[key][0];
-      z += bindings[key][1];
-    }
+    const [x, z] = movementAxes(pressed);
     if (!x && !z) return;
     world.camera.getWorldDirection(forward);
     forward.y = 0;
@@ -157,7 +137,7 @@ function desktopLook(world: World) {
 }
 
 async function start() {
-  const position = await loadSpawn();
+  const position = await loadSpawn(asset('spawn.json'));
   const spawn = new Vector3(...position);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: landscape } = await loader.loadAsync(asset('vallee.glb'));

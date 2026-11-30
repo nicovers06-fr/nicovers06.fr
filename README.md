@@ -24,8 +24,40 @@ npm run preview
 
 Publier le contenu de `dist/` sur un hébergement statique HTTPS pour WebXR.
 
+## Documentation
+
+Le build génère les pages de [`docs/`](docs/README.md) dans `dist/docs/` et convertit les diagrammes Mermaid en SVG. La documentation se consulte à `/docs/` sur le site statique ou en ouvrant `dist/docs/index.html`.
+
+La conversion utilise Chromium pendant la compilation. Le script détecte le navigateur installé par Puppeteer ou le Chromium du système. Si nécessaire, lancer `npx puppeteer browsers install chrome` ou renseigner `PUPPETEER_EXECUTABLE_PATH` avec le chemin du navigateur. Dans le conteneur cloud où le bac à sable de Chromium est indisponible, lancer le build ainsi, à partir des Markdown du dépôt.
+
+```sh
+XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp PUPPETEER_NO_SANDBOX=1 npm run build
+```
+
+
 ## Scène
 
 `public/assets/vallee.glb` contient la version web compressée Meshopt, avec les couleurs des matériaux Blender et la texture du plan intégrée. `public/assets/spawn.json` contient les coordonnées du point de départ en mètres dans le repère glTF, axe Y vertical.
 
 Le FBX séparé contient les maillages, caméras, éclairages et la texture intégrée du panneau. Le fichier Blender reste la source pour éditer les matériaux procéduraux. Les trois ouvertures de portail sont libres et l’eau du ruisseau est plate.
+
+
+## Tests
+
+```sh
+npm run test:unit
+npx playwright install chromium
+npm run test:e2e
+```
+
+Vitest vérifie la lecture du point de départ et les commandes de déplacement. Les scénarios Gherkin en français se trouvent dans `tests/e2e/features/`. Cucumber exécute leurs étapes avec Playwright sur le build statique. Un serveur local est lancé et arrêté par le test. La VR utilise un Quest 3 émulé avec IWER.
+
+Sur la machine cloud, utiliser le Chromium installé pour Playwright et les mêmes options de compilation Mermaid que pour le build.
+
+```sh
+XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp PUPPETEER_NO_SANDBOX=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e
+```
+
+Pour rejouer un parcours après compilation, utiliser par exemple `npx cucumber-js --config cucumber.mjs --tags @E2E-03` avec les paramètres Chromium adaptés à la machine.
+
+Les [plans de recette](docs/tests/plans-e2e/README.md) détaillent les contrôles à compléter en test manuel, notamment l’inspection du décor, les collisions et les déplacements sur casque.

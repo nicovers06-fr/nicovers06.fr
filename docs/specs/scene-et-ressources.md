@@ -1,0 +1,24 @@
+# Scène et ressources 3D
+
+[Documentation](../README.md) · [ADR sur les formats](../adrs/0002-source-blender-et-formats.md)
+
+## Repères de la vallée
+
+Le parvis circulaire et sa rose des vents donnent sur le sentier principal. Le chalet, le karaoké et les trois trous de mini-golf se trouvent sur la rive ouest. Une passerelle traverse le ruisseau à l’est. Le sentier rejoint les marches de la terrasse et les trois portails au fond. Le panneau près du parvis présente une vue de dessus du domaine et indique sa propre position avec le repère « Vous êtes ici ». Le banc voisin est orienté vers le parvis.
+
+Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail ont une ouverture libre pour l’ajout ultérieur de surfaces à shader. Le ruisseau est un maillage horizontal avec des UV. La cascade dispose de sa propre surface.
+
+## Fichiers
+
+| Fichier | Rôle |
+| --- | --- |
+| [Portfolio XR.blend](../../exports/Portfolio%20XR.blend) | Source éditable avec collections, matériaux procéduraux et texture intégrée du plan |
+| [Portfolio XR.fbx](../../exports/Portfolio%20XR.fbx) | Export d’échange avec maillages, caméras, éclairages et texture du plan |
+| [vallee.glb](../../public/assets/vallee.glb) | Scène web compressée Meshopt avec couleurs de base et texture du plan |
+| [spawn.json](../../public/assets/spawn.json) | Position initiale du joueur sous forme d’un tableau `position` de trois nombres finis en mètres |
+
+L’application crée son éclairage et sa caméra au chargement. Les animations d’eau, les shaders de portail et leurs interactions sont à réaliser ultérieurement. Le mini-golf et la scène de karaoké sont des éléments de décor dans la visite actuelle.
+
+## Après un nouvel export
+
+Vérifier le dossier `public/assets/` et conserver les noms de nœuds attendus par [le code des collisions](../../src/main.ts), notamment `Parvis_circulaire_pavé` après chargement du GLB. Si le parvis se déplace, recalculer le spawn dans le repère glTF. La conversion utilisée est `(x, y, z) Blender → (x, z, -y) glTF`. Vérifier ensuite que les portails restent ouverts, que l’eau est plane et que le panneau conserve sa texture.
