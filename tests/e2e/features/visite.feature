@@ -33,3 +33,11 @@ Fonctionnalité: Découvrir la vallée alpine
     Alors j’atteins la rive opposée
     Quand je retraverse le pont vers le sentier
     Alors je retrouve la rive du parvis
+
+  @E2E-01 @CT-VIS-11
+  Scénario: Remonter sur la rose des vents après avoir quitté le parvis
+    Étant donné un affichage de recette sans rendu continu
+    Et que j’ouvre la visite sur ordinateur
+    Quand je descends du parvis côté sentier
+    Et que j’avance de nouveau vers le parvis
+    Alors je franchis automatiquement la marche et retrouve le dallage

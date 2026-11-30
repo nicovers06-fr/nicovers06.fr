@@ -1,5 +1,5 @@
 import { LocomotionEnvironment, SessionMode, World } from '@iwsdk/core';
-import { Box3, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, Object3D, Raycaster, Vector3 } from 'three';
+import { Box3, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, MathUtils, Fog, Group, HemisphereLight, Mesh, Object3D, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
@@ -74,6 +74,12 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   return { collision, environment };
 }
 
+const desktopEyeHeight = 1.65;
+const footClearance = .035;
+const autoStepHeight = .60;
+const autoStepReach = .38;
+const maxDrop = .76;
+
 function desktopMovement(world: World, collision: Group) {
   const pressed = new Set<string>();
   window.addEventListener('keydown', (event) => {
@@ -94,9 +100,22 @@ function desktopMovement(world: World, collision: Group) {
   const direction = new Vector3();
   const origin = new Vector3();
   const next = new Vector3();
+  const ahead = new Vector3();
+  const floorHeightAt = (position: Vector3) => {
+    origin.copy(position).addScaledVector(up, autoStepHeight);
+    ray.set(origin, down);
+    ray.far = autoStepHeight + maxDrop;
+    const hit = ray.intersectObject(collision, true)[0];
+    return hit ? hit.point.y + footClearance : undefined;
+  };
+  let cameraLag = 0;
 
-  return (delta: number) => {
-    if (world.renderer.xr.isPresenting || !pressed.size) return;
+  const reset = () => { cameraLag = 0; };
+  const move = (delta: number) => {
+    if (world.renderer.xr.isPresenting) return;
+    cameraLag = MathUtils.damp(cameraLag, 0, 19, delta);
+    world.camera.position.y = desktopEyeHeight - cameraLag;
+    if (!pressed.size) return;
     const [x, z] = movementAxes(pressed);
     if (!x && !z) return;
     world.camera.getWorldDirection(forward);
@@ -110,24 +129,43 @@ function desktopMovement(world: World, collision: Group) {
     ray.far = stride + .28;
     if (ray.intersectObject(collision, true).length) return;
     next.copy(world.player.position).addScaledVector(direction, stride);
-    origin.copy(next).addScaledVector(up, .46);
-    ray.set(origin, down);
-    ray.far = 1.22;
-    const ground = ray.intersectObject(collision, true)[0];
-    if (ground) {
-      next.y = ground.point.y + .035;
-      world.setAuthoredPlayerPosition(next);
+    const floor = floorHeightAt(next);
+    if (floor === undefined) return;
+    next.y = floor;
+
+    // A capsule reaches a riser before its center does. Look just beyond
+    // the normal stride and lift only onto a higher, reachable surface.
+    ahead.copy(world.player.position).addScaledVector(direction, stride + autoStepReach);
+    const landing = floorHeightAt(ahead);
+    if (landing !== undefined && landing - floor > .20
+        && landing - world.player.position.y > .10
+        && landing - world.player.position.y <= autoStepHeight) {
+      origin.copy(world.player.position).addScaledVector(up, .72);
+      ray.set(origin, direction);
+      ray.far = stride + autoStepReach;
+      if (!ray.intersectObject(collision, true).length) {
+        next.copy(ahead);
+        next.y = landing;
+      }
     }
+
+    const rise = next.y - world.player.position.y;
+    if (rise > autoStepHeight) return;
+    if (rise > .10) {
+      // Lift the feet immediately and ease the view up over the next frames.
+      cameraLag = Math.min(autoStepHeight, cameraLag + rise);
+      world.camera.position.y = desktopEyeHeight - cameraLag;
+    }
+    world.setAuthoredPlayerPosition(next);
   };
+  return { move, reset };
 }
 
 function desktopLook(world: World) {
   const canvas = world.renderer.domElement;
-  const height = 1.65;
   let yaw = 0;
   let pitch = -.12;
   function apply() {
-    world.camera.position.set(0, height, 0);
     world.camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
   canvas.addEventListener('click', () => {
@@ -144,7 +182,10 @@ function desktopLook(world: World) {
   return () => {
     yaw = 0;
     pitch = -.12;
-    if (!world.renderer.xr.isPresenting) apply();
+    if (!world.renderer.xr.isPresenting) {
+      world.camera.position.set(0, desktopEyeHeight, 0);
+      apply();
+    }
   };
 }
 
@@ -155,7 +196,7 @@ async function start() {
   const { scene: landscape } = await loader.loadAsync(asset('vallee.glb'));
   const world = await World.create(host, {
     xr: { sessionMode: SessionMode.ImmersiveVR, offer: 'none' },
-    render: { fov: 65, near: .06, far: 220, camera: { position: [0, 1.65, 0] } },
+    render: { fov: 65, near: .06, far: 220, camera: { position: [0, desktopEyeHeight, 0] } },
     features: { locomotion: { initialPlayerPosition: position, useWorker: false, enableJumping: false } },
   });
 
@@ -179,18 +220,19 @@ async function start() {
   }
 
   const resetLook = desktopLook(world);
+  const desktop = desktopMovement(world, collision);
   const returnToPlaza = () => {
     world.setAuthoredPlayerPosition(spawn);
     world.player.rotation.y = 0;
+    desktop.reset();
     resetLook();
   };
   await world.renderer.compileAsync(world.scene, world.camera);
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   returnToPlaza();
-  const moveDesktop = desktopMovement(world, collision);
   world.update = (delta, elapsed) => {
     update(Math.min(delta, 1 / 60), elapsed);
-    moveDesktop(Math.min(delta, .05));
+    desktop.move(Math.min(delta, .05));
   };
   reset.addEventListener('click', returnToPlaza);
   world.renderer.xr.addEventListener('sessionstart', returnToPlaza);

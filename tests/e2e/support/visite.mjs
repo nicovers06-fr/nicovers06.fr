@@ -134,3 +134,32 @@ Then('je retrouve la rive du parvis', function () {
   const [x, y, z] = this.bankPose.position;
   assert(x <= .65 && y > -.30 && Math.abs(z + 5.45) < .20);
 });
+
+When('je descends du parvis côté sentier', async function () {
+  this.plazaPose = await readPose(this.page);
+  await this.page.keyboard.down('ArrowUp');
+  try {
+    this.lowerPose = await advanceUntil(this.page, 2, 3.48, -1);
+  } finally {
+    await this.page.keyboard.up('ArrowUp');
+  }
+  assert(this.lowerPose.position[2] <= 3.48);
+  assert(this.plazaPose.position[1] - this.lowerPose.position[1] > .45,
+    'Le joueur doit descendre du dallage avant de tenter de remonter');
+});
+
+When('j’avance de nouveau vers le parvis', async function () {
+  await this.page.keyboard.down('ArrowDown');
+  try {
+    this.upperPose = await advanceUntil(this.page, 2, 4.35, 1);
+  } finally {
+    await this.page.keyboard.up('ArrowDown');
+  }
+});
+
+Then('je franchis automatiquement la marche et retrouve le dallage', function () {
+  const [, height, z] = this.upperPose.position;
+  assert(z >= 4.35, `Le joueur reste bloqué devant le rebord à z=${z}`);
+  assert(Math.abs(height - this.plazaPose.position[1]) < .07,
+    'Le joueur doit retrouver la hauteur du dallage');
+});
