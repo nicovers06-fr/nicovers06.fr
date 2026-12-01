@@ -90,3 +90,23 @@ Configurer les secrets suivants dans **Settings → Secrets and variables → Ac
 | `SCP_TARGET` | Chemin du répertoire distant servi par l’hébergement |
 
 Le transfert utilise le port SSH standard 22. À chaque déploiement, SCP supprime entièrement le répertoire défini par `SCP_TARGET` avant d’y extraire le contenu de `dist/`. Utiliser un dossier dédié au site, car tous les fichiers présents dans ce dossier seront supprimés.
+
+## Catalogue de karaoké
+
+Dans **Settings → Secrets and variables → Actions → Variables**, renseigner
+`KARAOKE_YOUTUBE_URLS` avec un tableau JSON de liens vers des vidéos que tu as
+l’autorisation de télécharger et de diffuser. Les liens `youtube.com/watch?v=…`
+et `youtu.be/…` sont acceptés. Exemple de forme avec un identifiant fictif
+
+```json
+["https://www.youtube.com/watch?v=ABCDEFGHIJK"]
+```
+
+Lancer **Tester et déployer** sur `main` après une modification de la variable.
+Le job prépare les MP4 H.264/AAC et le catalogue sous `public/assets/karaoke/`.
+Si une vidéo est inaccessible au runner, la préparation échoue et le déploiement
+est suspendu. Une variable vide publie un catalogue vide.
+
+Sur le panneau à côté du chalet, chercher un titre avec le clavier de l’écran,
+puis sélectionner un résultat à l’aide du viseur en flat ou d’une manette en VR.
+La vidéo se lit directement sur le panneau, avec les commandes Lecture et Pause.

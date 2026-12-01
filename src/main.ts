@@ -7,6 +7,7 @@ import { mountTouchJoystick } from './touch-joystick';
 import { configureVrEntry } from './vr-entry';
 import { mountProfileSign, profile } from './profile';
 import { mountSelection } from './scene-selection';
+import { mountKaraoke } from './karaoke';
 import './style.css';
 import './header-actions';
 
@@ -307,6 +308,7 @@ async function start() {
   sun.position.set(-13, 22, 11);
   world.scene.add(sky, sun);
   const profileSign = mountProfileSign(landscape, spawn);
+  const karaoke = mountKaraoke(landscape, asset('karaoke/'));
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   // Wait for the locomotor to register the ground before placing the player.
@@ -321,7 +323,7 @@ async function start() {
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
-  const updateSelection = mountSelection(canvas, world.camera, landscape, profileSign, world.renderer.xr, world.player);
+  const updateSelection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke].filter(surface => surface !== undefined), world.renderer.xr, world.player);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {

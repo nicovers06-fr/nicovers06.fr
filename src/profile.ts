@@ -115,12 +115,16 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
   landscape.add(sign);
   return {
     face,
-    linkAt({ x, y }: Vector2) {
+    actionAt({ x, y }: Vector2) {
       const px = x * canvas.width;
       const py = (1 - y) * canvas.height;
       const row = Math.floor((py - linkTop) / rowHeight);
       if (px < 60 || px > 964 || py - (linkTop + row * rowHeight) >= rowHeight - 4) return;
-      return links[row] ? { index: row, href: links[row].url.href } : undefined;
+      const link = links[row];
+      if (link) return {
+        index: row,
+        activate: () => window.open(link.url.href, '_blank', 'noopener,noreferrer'),
+      };
     },
     highlight(index?: number) {
       if (selected === index) return;

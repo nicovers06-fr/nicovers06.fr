@@ -1,6 +1,6 @@
-import { Camera, Group, Matrix4, Raycaster, Vector2 } from 'three';
+import { Camera, Group, Matrix4, Object3D, Raycaster, Vector2 } from 'three';
 import type { WebXRManager } from 'three';
-import type { mountProfileSign } from './profile';
+import type { SelectionSurface } from './selection-surface';
 
 const reach = 3;
 
@@ -8,7 +8,7 @@ export function mountSelection(
   canvas: HTMLCanvasElement,
   camera: Camera,
   landscape: Group,
-  sign: ReturnType<typeof mountProfileSign>,
+  surfaces: SelectionSurface[],
   xr: WebXRManager,
   xrOrigin: Group,
 ) {
@@ -16,16 +16,23 @@ export function mountSelection(
   const ray = new Raycaster(undefined, undefined, 0, reach);
   const center = new Vector2();
 
+  const byFace = new Map<Object3D, SelectionSurface>(surfaces.map(surface => [surface.face, surface]));
+  const faces = [...byFace.keys()];
+  function highlight(hit?: ReturnType<typeof target>) {
+    for (const surface of surfaces) {
+      surface.highlight(hit?.surface === surface ? hit.index : undefined);
+    }
+  }
+
   function target() {
-    if (!sign) return;
     ray.far = reach;
-    const hit = ray.intersectObject(sign.face, false)[0];
-    const link = hit?.uv && sign.linkAt(hit.uv);
-    if (!link) return;
-    // Only geometry nearer than the clickable surface can occlude it.
+    const hit = ray.intersectObjects(faces, false)[0];
+    const surface = hit && byFace.get(hit.object);
+    const action = hit?.uv && surface?.actionAt(hit.uv);
+    if (!action) return;
     ray.far = hit.distance - .001;
     if (ray.intersectObject(landscape, true).length) return;
-    return link;
+    return { surface, ...action };
   }
 
   function flatTarget() {
@@ -48,10 +55,6 @@ export function mountSelection(
     return target();
   }
 
-  function openLink(link: ReturnType<typeof target>) {
-    if (link) window.open(link.href, '_blank', 'noopener,noreferrer');
-  }
-
   let press: { id: number; x: number; y: number } | undefined;
   canvas.addEventListener('pointerdown', (event) => {
     if (xr.isPresenting || !event.isPrimary || (event.pointerType === 'mouse' && document.pointerLockElement !== canvas)) {
@@ -72,11 +75,11 @@ export function mountSelection(
     clearPress();
     if (!start || start.id !== event.pointerId || event.button !== 0
       || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return;
-    openLink(flatTarget());
+    flatTarget()?.activate();
   });
 
   const onSelect = (event: XRInputSourceEvent) => {
-    if (xr.isPresenting) openLink(controllerTarget(event.frame, event.inputSource));
+    if (xr.isPresenting) controllerTarget(event.frame, event.inputSource)?.activate();
   };
   let session: XRSession | null = null;
   let nextCheck = 0;
@@ -87,14 +90,14 @@ export function mountSelection(
     nextCheck = 0;
     reticle.hidden = true;
     reticle.classList.remove('is-targeting');
-    sign?.highlight();
+    highlight();
   });
   xr.addEventListener('sessionend', () => {
     session?.removeEventListener('select', onSelect);
     session = null;
     reticle.hidden = false;
     nextCheck = 0;
-    sign?.highlight();
+    highlight();
   });
   return () => {
     if (!xr.isPresenting && reticle.hidden) reticle.hidden = false;
@@ -103,18 +106,18 @@ export function mountSelection(
     nextCheck = now + 100;
     if (xr.isPresenting) {
       const frame = xr.getFrame();
-      let index: number | undefined;
+      let hit: ReturnType<typeof target>;
       if (frame && session) {
         for (const source of session.inputSources) {
-          index = controllerTarget(frame, source)?.index;
-          if (index !== undefined) break;
+          hit = controllerTarget(frame, source);
+          if (hit) break;
         }
       }
-      sign?.highlight(index);
+      highlight(hit);
       return;
     }
     const link = flatTarget();
     reticle.classList.toggle('is-targeting', Boolean(link));
-    sign?.highlight(link?.index);
+    highlight(link);
   };
 }
