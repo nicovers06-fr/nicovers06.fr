@@ -1,3 +1,4 @@
+import { createSelectionHighlight } from './selection-highlight';
 import {
   Box3, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix3, Mesh, MeshBasicMaterial,
   PlaneGeometry, Raycaster, SRGBColorSpace, Vector3,
@@ -164,7 +165,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     post.position.set(boardX - .02, floor + .31, boardZ);
     post.rotation.y = Math.PI / 2;
     landscape.add(post);
-    let highlighted = false;
+    const hover = createSelectionHighlight(face, canvas);
     function draw() {
       ctx.fillStyle = '#24392e';
       ctx.fillRect(0, 0, 512, 256);
@@ -177,7 +178,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
       ctx.font = '28px system-ui';
       ctx.fillText(hole.completed ? `Trou réussi · ${hole.strokes} coup(s)`
         : active === hole ? `${hole.strokes} coup(s)` : 'Vise le bouton pour jouer', 28, 113);
-      ctx.fillStyle = highlighted ? '#789d61' : '#435e50';
+      ctx.fillStyle = '#435e50';
       ctx.fillRect(26, 142, 460, 84);
       ctx.fillStyle = '#f6eedb';
       ctx.font = 'bold 32px system-ui';
@@ -195,9 +196,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
           return { index: 0, activate: controller => start(hole, controller) };
         },
         highlight(index) {
-          if (highlighted === (index === 0)) return;
-          highlighted = index === 0;
-          draw();
+          hover(index === 0 ? { x: 26, y: 142, width: 460, height: 84 } : undefined);
         },
       },
     };

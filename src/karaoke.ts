@@ -1,3 +1,4 @@
+import { createSelectionHighlight } from './selection-highlight';
 import { Box3, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture } from 'three';
 import type { SelectionSurface } from './selection-surface';
 import { createKaraokeMicrophone } from './karaoke-microphone';
@@ -59,14 +60,14 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
   let page = 0;
   let current: Video | undefined;
   let message = 'Chargement du catalogue…';
-  let selected: number | undefined;
+  const hover = createSelectionHighlight(face, canvas);
   const buttons: Button[] = [];
   const microphone = createKaraokeMicrophone(draw);
   // Position of the microphone capsule authored in the stage mesh.
   const microphonePosition = landscape.localToWorld(new Vector3(-12.72, 1.83, -7.16));
 
   function button(label: string, x: number, y: number, width: number, height: number, activate: () => void) {
-    ctx.fillStyle = buttons.length === selected ? '#557752' : '#344c43';
+    ctx.fillStyle = '#344c43';
     ctx.fillRect(x, y, width, height);
     ctx.fillStyle = '#fff4da';
     ctx.font = '26px system-ui';
@@ -84,7 +85,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
   function choose(entry: Video) {
     current = entry;
     message = '';
-    selected = undefined;
+    hover();
     video.src = assets + entry.file;
     play();
   }
@@ -103,7 +104,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
         current = undefined;
         video.pause();
         picture.visible = false;
-        selected = undefined;
+        hover();
       });
       button(video.paused ? 'Lecture' : 'Pause', 228, 464, 190, 55, () => {
         if (video.paused) play();
@@ -180,9 +181,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
       return { index, activate: () => { action.activate(); draw(); } };
     },
     highlight(index) {
-      if (selected === index) return;
-      selected = index;
-      draw();
+      hover(index === undefined ? undefined : buttons[index]);
     },
   };
 }

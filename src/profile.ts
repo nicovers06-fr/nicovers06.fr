@@ -1,3 +1,4 @@
+import { createSelectionHighlight } from './selection-highlight';
 import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector2, Vector3 } from 'three';
 
 export const profile = document.querySelector<HTMLDetailsElement>('#profile')!;
@@ -48,7 +49,6 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     url: new URL(link.href),
   }));
 
-  let selected: number | undefined;
   const linkTop = 492;
   const rowHeight = 48;
 
@@ -90,7 +90,7 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     links.forEach(({ icon, url }, i) => {
       const row = linkTop + i * rowHeight;
       const baseline = row + 34;
-      ctx.fillStyle = i === selected ? '#bbd7a5' : '#e5d7b6';
+      ctx.fillStyle = '#e5d7b6';
       ctx.fillRect(60, row, 904, rowHeight - 4);
       ctx.fillStyle = '#24392e';
       ctx.save();
@@ -113,6 +113,7 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     -.96, .76, 0, .96, .76, 0, .96, 2.08, 0, -.96, 2.08, 0,
   ], [2, 1, 0, 3, 2, 0], timber));
   landscape.add(sign);
+  const hover = createSelectionHighlight(face, canvas);
   return {
     face,
     actionAt({ x, y }: Vector2) {
@@ -127,9 +128,9 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
       };
     },
     highlight(index?: number) {
-      if (selected === index) return;
-      selected = index;
-      draw();
+      hover(index === undefined ? undefined : {
+        x: 60, y: linkTop + index * rowHeight, width: 904, height: rowHeight - 4,
+      });
     },
   };
 }
