@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix3, Mesh, MeshBasicMaterial,
+  Box3, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix3, Mesh, MeshBasicMaterial,
   PlaneGeometry, Raycaster, SRGBColorSpace, Vector3,
 } from 'three';
 import type { Object3D } from 'three';
@@ -76,12 +76,21 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     hole.draw();
   }
 
-  function disc(x: number, y: number, z: number, radius: number, color: number) {
-    const points = [0, 0, 0];
+  function disc(x: number, y: number, z: number, radius: number, color: number, green?: Object3D) {
+    const point = new Vector3();
+    function height(dx: number, dz: number) {
+      if (!green) return 0;
+      landscape.localToWorld(point.set(x + dx, y, z + dz));
+      const hit = ground(green, point.x, point.z);
+      return hit ? landscape.worldToLocal(hit.point).y - y : 0;
+    }
+    const points = [0, height(0, 0), 0];
     const indices = [];
     for (let i = 0; i < 32; i++) {
       const angle = -i * Math.PI / 16;
-      points.push(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+      const dx = Math.cos(angle) * radius;
+      const dz = Math.sin(angle) * radius;
+      points.push(dx, height(dx, dz), dz);
       indices.push(0, i + 1, (i + 1) % 32 + 1);
     }
     const geometry = new BufferGeometry();
@@ -90,6 +99,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     const mesh = new Mesh(geometry, new MeshBasicMaterial({ color }));
     mesh.position.set(x, y, z);
     landscape.add(mesh);
+    return mesh;
   }
 
   const terrain = landscape.getObjectByName('Vallée_·_relief,_berges_et_ravin');
@@ -103,18 +113,29 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     const arch = landscape.getObjectByName(`Obstacle_voûté_·_trou_${id}`);
     if (!green || !flag || !rim) return;
     const teeGround = ground(green, x, z);
-    const cup = flag.getWorldPosition(new Vector3());
-    // The existing flag is rooted slightly below the ground on hole one.
-    // Use the surface height for all ball motion.
+    // Meshopt may move the flag node origin. The iron base is the authored cup centre.
+    const bases: Mesh[] = [];
+    flag.traverse(object => {
+      if (object instanceof Mesh && !Array.isArray(object.material)
+        && object.material.name === 'Fer patiné') bases.push(object);
+    });
+    if (!bases.length) return;
+    const footprint = new Box3();
+    for (const base of bases) footprint.expandByObject(base);
+    const cup = footprint.getCenter(new Vector3());
     const cupGround = ground(green, cup.x, cup.z);
     if (!teeGround || !cupGround) return;
-    const cupSurface = Math.max(cup.y + .012, cupGround.point.y + .005);
+    for (const base of bases) base.removeFromParent();
+
+    const cupSurface = landscape.worldToLocal(cupGround.point.clone()).y;
     cup.y = cupGround.point.y + ballRadius;
     const tee = new Vector3(x, teeGround.point.y + ballRadius, z);
     landscape.worldToLocal(tee);
     landscape.worldToLocal(cup);
-    disc(cup.x, cupSurface, cup.z, .123, 0xe9e3cb);
-    disc(cup.x, cupSurface + .001, cup.z, .105, 0x202827);
+    disc(cup.x, cupSurface, cup.z, .123, 0xe9e3cb, green).translateY(.005);
+    const opening = disc(cup.x, cupSurface, cup.z, .105, 0x202827, green);
+    opening.name = `Mini-golf · trou ${id}`;
+    opening.translateY(.007);
     disc(tee.x, tee.y - ballRadius + .006, tee.z, .058, 0xd9c378);
 
     const canvas = document.createElement('canvas');
