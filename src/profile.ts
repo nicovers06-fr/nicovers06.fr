@@ -1,4 +1,4 @@
-import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector3 } from 'three';
+import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector2, Vector3 } from 'three';
 
 export const profile = document.querySelector<HTMLDetailsElement>('#profile')!;
 
@@ -48,6 +48,10 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     url: new URL(link.href),
   }));
 
+  let selected: number | undefined;
+  const linkTop = 492;
+  const rowHeight = 48;
+
   function draw() {
     ctx.fillStyle = '#67432e';
     ctx.fillRect(0, 0, 1024, 704);
@@ -84,7 +88,11 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     ctx.fillText(line, 76, y);
     ctx.font = 'bold 30px system-ui';
     links.forEach(({ icon, url }, i) => {
-      const baseline = 526 + i * 48;
+      const row = linkTop + i * rowHeight;
+      const baseline = row + 34;
+      ctx.fillStyle = i === selected ? '#bbd7a5' : '#e5d7b6';
+      ctx.fillRect(60, row, 904, rowHeight - 4);
+      ctx.fillStyle = '#24392e';
       ctx.save();
       ctx.translate(76, baseline - 26);
       ctx.scale(28 / 24, 28 / 24);
@@ -97,11 +105,27 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
   photo.addEventListener('load', draw);
   draw();
 
-  sign.add(panel([
+  const face = panel([
     -.96, .76, .01, .96, .76, .01, .96, 2.08, .01, -.96, 2.08, .01,
-  ], [0, 1, 2, 0, 2, 3], new MeshBasicMaterial({ map: texture }), [0, 0, 1, 0, 1, 1, 0, 1]));
+  ], [0, 1, 2, 0, 2, 3], new MeshBasicMaterial({ map: texture }), [0, 0, 1, 0, 1, 1, 0, 1]);
+  sign.add(face);
   sign.add(panel([
     -.96, .76, 0, .96, .76, 0, .96, 2.08, 0, -.96, 2.08, 0,
   ], [2, 1, 0, 3, 2, 0], timber));
   landscape.add(sign);
+  return {
+    face,
+    linkAt({ x, y }: Vector2) {
+      const px = x * canvas.width;
+      const py = (1 - y) * canvas.height;
+      const row = Math.floor((py - linkTop) / rowHeight);
+      if (px < 60 || px > 964 || py - (linkTop + row * rowHeight) >= rowHeight - 4) return;
+      return links[row] ? { index: row, href: links[row].url.href } : undefined;
+    },
+    highlight(index?: number) {
+      if (selected === index) return;
+      selected = index;
+      draw();
+    },
+  };
 }

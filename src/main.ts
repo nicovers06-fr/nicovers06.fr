@@ -6,6 +6,7 @@ import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
 import { mountTouchJoystick } from './touch-joystick';
 import { configureVrEntry } from './vr-entry';
 import { mountProfileSign, profile } from './profile';
+import { mountSelection } from './scene-selection';
 import './style.css';
 import './header-actions';
 
@@ -305,7 +306,7 @@ async function start() {
   const sun = new DirectionalLight('#ffe1b4', 2.35);
   sun.position.set(-13, 22, 11);
   world.scene.add(sky, sun);
-  mountProfileSign(landscape, spawn);
+  const profileSign = mountProfileSign(landscape, spawn);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   // Wait for the locomotor to register the ground before placing the player.
@@ -320,6 +321,7 @@ async function start() {
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
+  const updateSelection = mountSelection(canvas, world.camera, landscape, profileSign, world.renderer.xr, world.player);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {
@@ -335,6 +337,7 @@ async function start() {
     update(Math.min(delta, 1 / 60), elapsed);
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
+    updateSelection();
   };
   world.update = updateVisit;
   reset.addEventListener('click', returnToPlaza);

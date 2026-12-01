@@ -168,3 +168,24 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 }
 .profile-links a:hover { background: #425f51; }
 .profile-links svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+
+#reticle {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  color: #fff9e7;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px #17251e);
+}
+#reticle::before,
+#reticle::after {
+  content: '';
+  position: absolute;
+  inset: 7px 0;
+  background: currentColor;
+  border-radius: 2px;
+}
+#reticle::after { inset: 0 7px; }
+#reticle.is-targeting { color: #b6e582; }

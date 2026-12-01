@@ -24,7 +24,7 @@ Given('j’ouvre la visite sur mobile', async function () {
   await waitForVisit(this.page);
   assert(await this.page.locator('#enter').isHidden());
   await this.page.locator('#scene').evaluate(scene => scene.useManualVisitFrames());
-  assert(await this.page.getByText('Glissez à gauche pour vous déplacer, à droite pour regarder.').isVisible());
+  assert(await this.page.getByText('Glissez à gauche pour vous déplacer, à droite pour regarder. Touchez pour interagir.').isVisible());
 });
 
 When('je touche la scène sans glisser', async function () {

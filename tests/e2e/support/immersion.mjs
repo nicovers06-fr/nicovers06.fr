@@ -43,15 +43,18 @@ async function waitForSession(page, count) {
 
 Then('une session VR immersive s’ouvre', async function () {
   await waitForSession(this.page, 1);
+  assert(await this.page.locator('#reticle').isHidden());
 });
 
 When('je quitte la session VR', async function () {
   await this.page.evaluate(() => globalThis.testXR.at(-1).session.end());
   await this.page.waitForFunction(() => globalThis.testXR.at(-1).ended);
+  await this.page.locator('#reticle').waitFor({ state: 'visible' });
 });
 
 Then('une nouvelle session VR immersive s’ouvre', async function () {
   await waitForSession(this.page, 2);
+  assert(await this.page.locator('#reticle').isHidden());
   assert(await this.page.evaluate(() => globalThis.testXR[0].ended));
 });
 
