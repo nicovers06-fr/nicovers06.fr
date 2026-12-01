@@ -13,7 +13,7 @@ const controls = document.querySelector<HTMLParagraphElement>('#controls')!;
 const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
-const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_·_socle|Chalet_·_enveloppe|Green_·_trou)/u;
+const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_·_socle|Chalet_·_(?:enveloppe|vitrages)|Green_·_trou)/u;
 
 function walkableMesh(positions: number[], indices: number[]) {
   const geometry = new BufferGeometry();
@@ -206,18 +206,17 @@ function browserMovement(world: World, collision: Group, joystick: ReturnType<ty
     if (floor === undefined) return;
     next.y = floor;
 
-    // A capsule reaches a riser before its center does. Look just beyond
-    // the normal stride and lift only onto a higher, reachable surface.
+    // A capsule reaches a riser before its center does. Look ahead for
+    // clearance, but lift only vertically so slopes never extend the stride.
     ahead.copy(world.player.position).addScaledVector(direction, stride + autoStepReach);
     const landing = floorHeightAt(ahead);
     if (landing !== undefined && landing - floor > .20
-        && landing - world.player.position.y > .10
+        && landing - world.player.position.y >= -.04
         && landing - world.player.position.y <= autoStepHeight) {
       origin.copy(world.player.position).addScaledVector(up, .72);
       ray.set(origin, direction);
       ray.far = stride + autoStepReach;
       if (!ray.intersectObject(collision, true).length) {
-        next.copy(ahead);
         next.y = landing;
       }
     }

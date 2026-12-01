@@ -4,7 +4,7 @@
 
 ## Repères de la vallée
 
-Le parvis circulaire et sa rose des vents donnent sur le sentier principal. Le chalet, le karaoké et les trois trous de mini-golf se trouvent sur la rive ouest. Une passerelle traverse le ruisseau à l’est. Le sentier rejoint les marches de la terrasse et les trois portails au fond. Le panneau près du parvis présente une vue de dessus du domaine et indique sa propre position avec le repère « Vous êtes ici ». Le banc voisin est orienté vers le parvis.
+Le parvis circulaire et sa rose des vents donnent sur le sentier principal. Le chalet, le karaoké et les trois trous de mini-golf se trouvent sur la rive ouest. Une passerelle traverse le ruisseau à l’est. Le sentier rejoint les marches de la terrasse et les trois portails au fond. Le panneau près du parvis présente une vue de dessus du domaine et indique sa propre position avec le repère « Vous êtes ici ». Les deux bancs du parvis sont tangents au bord du cercle et tournés vers son centre. Les trois petits cadres suivent la courbe de la terrasse des portails et s’orientent vers la rose des vents. La grande arche reste en arrière.
 
 Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail ont une ouverture libre pour l’ajout ultérieur de surfaces à shader. Le ruisseau est un maillage horizontal avec des UV. La cascade dispose de sa propre surface.
 

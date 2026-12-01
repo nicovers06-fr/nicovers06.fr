@@ -6,7 +6,7 @@ Chaque cas porte le préfixe `CT-` suivi de l’identifiant de son exigence. Les
 
 | Série | Cas | Configuration |
 | --- | --- | --- |
-| [Visite sur ordinateur](visite.md) | CT-VIS-01 à CT-VIS-11 | Navigateur de bureau, souris et clavier |
+| [Visite sur ordinateur](visite.md) | CT-VIS-01 à CT-VIS-11 et CT-VIS-14 à CT-VIS-15 | Navigateur de bureau, souris et clavier |
 | [Visite tactile](visite.md) | CT-VIS-12 à CT-VIS-13 | Navigateur tactile |
 | [Visite immersive](vr.md) | CT-VR-01 à CT-VR-05 | Navigateur sans VR, puis Quest Browser ou émulateur avec contrôleurs |
 | [Décor et orientation](scene.md) | CT-SCN-01 à CT-SCN-03 | Visite chargée, à partir du parvis |

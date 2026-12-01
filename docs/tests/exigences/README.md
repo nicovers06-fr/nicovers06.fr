@@ -26,6 +26,8 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 | VIS-09 | Monter l’escalier en pierre depuis le sentier, traverser le palier au centre puis près de chaque bord, et redescendre. | Le joueur atteint le dallage et peut continuer jusqu’au centre de la terrasse. Les trois passages restent franchissables dans les deux sens, sans arrêt au raccord ni chute sous le dallage. |
 | VIS-10 | Quitter le sentier principal par l’accès au pont, traverser le ruisseau, puis revenir par le pont. | Le joueur monte sur le tablier depuis chaque rive et rejoint la rive opposée sans tomber entre les planches ni rester bloqué à un raccord. |
 | VIS-11 | Descendre des deux places à rose des vents et de la terrasse du chalet, puis remonter à pied. | Le joueur franchit le raccord à la remontée et retrouve la surface de départ sur les trois accès. |
+| VIS-14 | Monter l’escalier du belvédère au clavier et comparer la vitesse d’avance avec celle du sentier. | La montée garde la vitesse horizontale habituelle. Le joueur rejoint le dallage sans bond en avant. |
+| VIS-15 | Avancer contre une vitre du chalet puis contre le relief au pied des montagnes. | La vitre arrête le joueur. Le relief rocheux ferme la limite du terrain et le joueur ne tombe pas dans le vide. |
 
 ## Visite tactile
 

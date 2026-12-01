@@ -13,7 +13,7 @@ Chaque plan suit un parcours complet. Exécuter les étapes dans l’ordre et co
 | 1 | Ouvrir la vallée. Vérifier le départ sur l’étoile, puis prendre en main le regard et les déplacements. | [CT-VIS-01 à CT-VIS-04](../cas/visite.md) |
 | 2 | Consulter le panneau et vérifier les repères depuis le parvis. | [CT-SCN-01 et CT-SCN-02](../cas/scene.md) |
 | 3 | Quitter le parvis par les pavés, suivre le sentier vers le chalet, puis vérifier le passage devant son mur latéral. | [CT-VIS-05 et CT-VIS-06](../cas/visite.md) |
-| 4 | Monter sur le dallage et redescendre en testant le centre et les deux bords du palier, puis remonter sur la terrasse. | [CT-VIS-09](../cas/visite.md) |
+| 4 | Monter sur le dallage et redescendre en testant le centre et les deux bords du palier, puis remonter sur la terrasse. | [CT-VIS-09 et CT-VIS-14](../cas/visite.md) |
 | 5 | Observer les trois portails et le ruisseau depuis la terrasse. | [CT-SCN-03](../cas/scene.md) |
 | 6 | Rejoindre le pont, traverser le ruisseau et revenir par le même chemin. | [CT-VIS-10](../cas/visite.md) |
 | 7 | Descendre des deux places pavées et de la terrasse du chalet, puis remonter par leurs accès. | [CT-VIS-11](../cas/visite.md) |
