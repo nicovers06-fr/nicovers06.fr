@@ -32,9 +32,43 @@ jobs:
         run: |
           python -m pip install 'yt-dlp[default]'
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg jq
       - name: Préparer les vidéos et le catalogue
-        run: python scripts/prepare-karaoke.py
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          output_dir="$GITHUB_WORKSPACE/public/assets/karaoke"
+          working_dir="$(mktemp -d)"
+          trap 'rm -rf "$working_dir"' EXIT
+          mkdir -p "$output_dir"
+          : > "$working_dir/catalogue.ndjson"
+
+          urls="$(jq -er '
+            if type == "array" and all(.[];
+              type == "string" and test("^https://((www\\.|m\\.)?youtube\\.com/watch\\?[A-Za-z0-9_=&%.-]*v=[A-Za-z0-9_-]{11}(&[A-Za-z0-9_=&%.-]*)?|youtu\\.be/[A-Za-z0-9_-]{11}([?][A-Za-z0-9_=&%.-]*)?)$")
+            ) then . else error("KARAOKE_YOUTUBE_URLS doit être un tableau de liens vidéo YouTube HTTPS.") end
+            | join("\n")
+          ' <<< "${KARAOKE_YOUTUBE_URLS:-[]}")"
+
+          while IFS= read -r url; do
+            if [[ -z "$url" ]]; then continue; fi
+            metadata="$(yt-dlp --no-playlist --no-progress --js-runtimes node \
+              -f 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b' \
+              --merge-output-format mp4 \
+              --print 'after_move:{"id":%(id)j,"title":%(title)j,"path":%(filepath)j}' \
+              -o "$working_dir/%(title)s [%(id)s].%(ext)s" -- "$url")"
+
+            id="$(jq -er '.id | select(test("^[A-Za-z0-9_-]{11}$"))' <<< "$metadata")"
+            source="$(jq -er '.path' <<< "$metadata")"
+            if [[ -f "$output_dir/$id.mp4" ]]; then continue; fi
+            ffmpeg -hide_banner -loglevel error -nostdin -y -i "$source" \
+              -map 0:v:0 -map 0:a:0 -c:v libx264 -preset fast -pix_fmt yuv420p \
+              -vf 'scale=-2:min(720\,ih)' -c:a aac -movflags +faststart "$output_dir/$id.mp4"
+            jq -c --arg file "$id.mp4" '{title, file: $file}' <<< "$metadata" >> "$working_dir/catalogue.ndjson"
+          done <<< "$urls"
+
+          jq -s '.' "$working_dir/catalogue.ndjson" > "$output_dir/catalogue.json"
       - uses: actions/upload-artifact@v4
         with:
           name: karaoke-assets
