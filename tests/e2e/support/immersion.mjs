@@ -25,8 +25,8 @@ Given('un Quest 3 émulé', async function () {
 });
 
 When('j’entre en VR', async function () {
-  await this.page.waitForFunction(() => !document.querySelector('#enter').disabled);
-  await this.page.getByRole('button', { name: 'Entrer en VR' }).click();
+  // The next step waits for the XR frame. Entering VR does not navigate.
+  await this.page.getByRole('button', { name: 'Entrer en VR' }).click({ noWaitAfter: true });
 });
 
 async function waitForSession(page, count) {
