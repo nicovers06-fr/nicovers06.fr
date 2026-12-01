@@ -284,6 +284,15 @@ async function start() {
     features: { locomotion: { initialPlayerPosition: position, useWorker: false, enableJumping: false } },
   });
 
+  // The E2E runner opts into WebGL drawing only for the rendering scenarios.
+  // Input, camera and the IWSDK collision simulation still run on every frame.
+  const simulateOnly = import.meta.env.MODE === 'e2e'
+    && (window as Window & { __E2E_DRAW_SCENE?: boolean }).__E2E_DRAW_SCENE === false;
+  if (import.meta.env.MODE === 'e2e') {
+    world.renderer.setPixelRatio(.75);
+    if (simulateOnly) world.renderer.render = () => {};
+  }
+
   // A stall during shader compilation or tab suspension must not become a
   // single large integration step in the IWSDK locomotion system.
   const update = world.update.bind(world);
@@ -306,8 +315,8 @@ async function start() {
   const canvas = world.renderer.domElement;
   const moveBase = document.querySelector<HTMLElement>('#move-joystick')!;
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
-  const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'right');
-  const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'left');
+  const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
+  const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {
@@ -316,7 +325,7 @@ async function start() {
     movement.reset();
     look.reset();
   };
-  await world.renderer.compileAsync(world.scene, world.camera);
+  if (!simulateOnly) await world.renderer.compileAsync(world.scene, world.camera);
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   returnToPlaza();
   const updateVisit = (delta: number, elapsed: number) => {
@@ -336,6 +345,7 @@ async function start() {
       if (!manualFrames) updateVisit(delta, elapsed);
     };
     Object.defineProperties(host, {
+      readVisitTriangleCount: { value: () => world.renderer.info.render.triangles },
       useManualVisitFrames: { value: () => { manualFrames = true; } },
       readPlayerPose: { value: () => ({
         position: world.player.position.toArray(),

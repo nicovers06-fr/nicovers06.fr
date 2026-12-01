@@ -2,10 +2,7 @@ import type { World } from '@iwsdk/core';
 
 export async function configureVrEntry(world: World, button: HTMLButtonElement, status: HTMLElement) {
   const supportsVR = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
-  if (!supportsVR) {
-    button.title = 'Disponible dans un navigateur WebXR compatible, en HTTPS.';
-    return;
-  }
+  if (!supportsVR) return;
 
   const { renderer, scene } = world;
   // IWSDK enables multiview by default. Use a pass per eye to avoid the
@@ -46,6 +43,7 @@ export async function configureVrEntry(world: World, button: HTMLButtonElement, 
     }
   });
 
+  button.hidden = false;
   button.disabled = false;
   button.addEventListener('click', () => {
     if (waitingForFrame() || renderer.xr.isPresenting) return;

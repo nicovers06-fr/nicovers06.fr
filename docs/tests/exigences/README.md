@@ -33,14 +33,14 @@ Ces scénarios décrivent des résultats observables dans la version actuelle de
 
 | ID | Action | Résultat attendu |
 | --- | --- | --- |
-| VIS-12 | Toucher la moitié droite sur mobile, glisser au-delà du rayon du joystick et franchir le milieu, puis relâcher. | Le joystick apparaît au premier glissement et reste centré sur le toucher initial. Le bouton mobile reste dans le cercle. Le geste déplace le joueur, puis le joystick disparaît et le joueur s’arrête au relâchement. |
-| VIS-13 | Glisser depuis la moitié gauche dans les deux axes, puis utiliser les deux moitiés avec deux doigts. | Le joystick gauche oriente la caméra dans les deux axes. Franchir le milieu conserve la fonction du geste, et les deux commandes peuvent agir simultanément. |
+| VIS-12 | Toucher la moitié gauche sur mobile, glisser au-delà du rayon du joystick et franchir le milieu, puis relâcher. | Le joystick apparaît au premier glissement et reste centré sur le toucher initial. Le bouton mobile reste dans le cercle. Le geste déplace le joueur, puis le joystick disparaît et le joueur s’arrête au relâchement. |
+| VIS-13 | Glisser depuis la moitié droite dans les deux axes, puis utiliser les deux moitiés avec deux doigts. | Le joystick droit oriente la caméra dans les deux axes. Franchir le milieu conserve la fonction du geste, et les deux commandes peuvent agir simultanément. |
 
 ## Visite immersive
 
 | ID | Action | Résultat attendu |
 | --- | --- | --- |
-| VR-01 | Ouvrir la visite dans un navigateur sans prise en charge de la VR immersive. | Le bouton **Entrer en VR** reste désactivé. La visite sur ordinateur reste utilisable. |
+| VR-01 | Ouvrir la visite dans un navigateur sans prise en charge de la VR immersive. | Le bouton **Entrer en VR** reste masqué. La visite sur ordinateur ou sur mobile reste utilisable. |
 | VR-02 | Sur un navigateur compatible, attendre le chargement puis choisir **Entrer en VR**. | Le bouton devient disponible et son activation ouvre la visite en immersion au centre du parvis. |
 | VR-03 | Se déplacer après le chargement, entrer en VR, quitter la session, puis entrer de nouveau en VR. | À chaque ouverture de la session immersive, le joueur repart depuis la rose des vents. |
 | VR-04 | Depuis le parvis, avancer dans une zone dégagée, tourner et viser une zone de sol proche pour s’y téléporter avec les contrôleurs. | Le déplacement et la rotation répondent aux commandes. Une téléportation acceptée place le joueur sur la zone de sol visée. |

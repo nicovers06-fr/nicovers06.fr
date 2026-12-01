@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import { waitForVisit } from './visite.mjs';
 
-const anchor = { x: 253, y: 270, id: 1 };
-const slide = { x: 125, y: 140, id: 1 };
-const lookAnchor = { x: 112, y: 394, id: 2 };
-const lookSlide = { x: 224, y: 290, id: 2 };
+const anchor = { x: 125, y: 270, id: 1 };
+const slide = { x: 253, y: 140, id: 1 };
+const lookAnchor = { x: 240, y: 394, id: 2 };
+const lookSlide = { x: 348, y: 290, id: 2 };
 const move = '#move-joystick';
 const look = '#look-joystick';
 const pose = (page) => page.locator('#scene').evaluate(scene => scene.readPlayerPose());
@@ -16,10 +16,15 @@ const advance = (page, frames) => page.locator('#scene').evaluate((scene, frames
 }, frames);
 
 Given('j’ouvre la visite sur mobile', async function () {
+  await this.page.addInitScript(() => Object.defineProperty(navigator, 'xr', {
+    configurable: true,
+    value: { isSessionSupported: async (mode) => mode === 'immersive-ar' },
+  }));
   await this.page.goto('/');
   await waitForVisit(this.page);
+  assert(await this.page.locator('#enter').isHidden());
   await this.page.locator('#scene').evaluate(scene => scene.useManualVisitFrames());
-  assert(await this.page.getByText('Glissez à gauche pour regarder, à droite pour vous déplacer.').isVisible());
+  assert(await this.page.getByText('Glissez à gauche pour vous déplacer, à droite pour regarder.').isVisible());
 });
 
 When('je touche la scène sans glisser', async function () {
@@ -54,13 +59,13 @@ Then('le joystick est centré sur mon point de départ et son bouton reste dans 
   assert(Math.abs(x - anchor.x) < 1 && Math.abs(y - anchor.y) < 1);
   assert(base.width === 120 && base.height === 120);
   assert(await this.page.locator(look).isHidden());
-  assert(dx < 0 && dy < 0 && Math.hypot(dx, dy) > 30);
+  assert(dx > 0 && dy < 0 && Math.hypot(dx, dy) > 30);
   assert(Math.hypot(dx, dy) + thumb.width / 2 <= base.width / 2);
 });
 
 Then('le joueur se déplace dans la direction du geste', async function () {
   const [x, , z] = await advance(this.page, 18);
-  assert(x < this.start[0] - .30 && z < this.start[2] - .30, `Déplacement obtenu · ${x}, ${z}`);
+  assert(x > this.start[0] + .30 && z < this.start[2] - .30, `Déplacement obtenu · ${x}, ${z}`);
 });
 
 When('je relâche le joystick', async function () {
@@ -74,7 +79,7 @@ Then('le joystick disparaît et le joueur s’arrête', async function () {
   assert(Math.hypot(after[0] - before[0], after[2] - before[2]) < .05);
 });
 
-When('je glisse depuis la gauche puis franchis le milieu de l’écran', async function () {
+When('je glisse depuis la droite vers le haut et la droite', async function () {
   this.touch = await this.context.newCDPSession(this.page);
   this.beforeLook = await pose(this.page);
   await this.touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [lookAnchor] });
@@ -82,7 +87,7 @@ When('je glisse depuis la gauche puis franchis le milieu de l’écran', async f
   await this.touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [lookSlide] });
 });
 
-Then('seul le joystick gauche apparaît et oriente le regard vers la droite et le haut', async function () {
+Then('seul le joystick droit apparaît et oriente le regard vers la droite et le haut', async function () {
   const control = this.page.locator(look);
   await control.waitFor({ state: 'visible' });
   const bounds = await control.boundingBox();
@@ -99,10 +104,10 @@ Then('seul le joystick gauche apparaît et oriente le regard vers la droite et l
   ) < .06);
 });
 
-When('je glisse dans le sens opposé sans relâcher', async function () {
+When('je glisse dans le sens opposé et franchis le milieu sans relâcher', async function () {
   await this.touch.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
-    touchPoints: [{ x: 52, y: 491, id: lookAnchor.id }],
+    touchPoints: [{ x: 135, y: 491, id: lookAnchor.id }],
   });
   await this.page.waitForFunction(() => {
     const thumb = document.querySelector('#look-joystick .joystick-thumb');
@@ -112,6 +117,8 @@ When('je glisse dans le sens opposé sans relâcher', async function () {
 });
 
 Then('la caméra tourne vers la gauche et baisse le regard', async function () {
+  assert(await this.page.locator(look).isVisible());
+  assert(await this.page.locator(move).isHidden());
   await advance(this.page, 18);
   const current = await pose(this.page);
   assert(current.forward[0] < this.lookedUp.forward[0] - .12);
@@ -122,7 +129,7 @@ When('j’active les deux joysticks avec deux doigts', async function () {
   this.touch = await this.context.newCDPSession(this.page);
   this.beforeLook = await pose(this.page);
   await this.touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [anchor, lookAnchor] });
-  await this.touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [slide, lookSlide] });
+  await this.touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...anchor, y: slide.y }, lookSlide] });
 });
 
 Then('je peux avancer et orienter le regard en même temps', async function () {

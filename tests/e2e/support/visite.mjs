@@ -13,12 +13,6 @@ export async function waitForVisit(page) {
 
 const readPose = (page) => page.locator('#scene').evaluate(scene => scene.readPlayerPose());
 
-Given('un affichage de recette sans rendu continu', async function () {
-  await this.page.addInitScript(() => {
-    window.__IWSDK_RENDER_MODE = 'on-demand';
-  });
-});
-
 Given('la VR immersive est indisponible', async function () {
   await this.page.addInitScript(() => Object.defineProperty(navigator, 'xr', {
     configurable: true,
@@ -39,9 +33,9 @@ Given('j’ouvre la visite sur ordinateur', async function () {
   await waitForVisit(this.page);
 });
 
-Then('la scène est utilisable et le bouton VR est désactivé', async function () {
+Then('la scène est utilisable et le bouton VR est masqué', async function () {
   await waitForVisit(this.page);
-  assert(await this.page.getByRole('button', { name: 'Entrer en VR' }).isDisabled());
+  assert(await this.page.locator('#enter').isHidden());
 });
 
 Then('la visite indique que la vallée est indisponible', async function () {
@@ -56,6 +50,10 @@ When('je rétablis la vallée et rouvre la visite', async function () {
 
 Then('la scène est utilisable sur ordinateur', async function () {
   await waitForVisit(this.page);
+});
+
+Then('le navigateur dessine la vallée', async function () {
+  await this.page.waitForFunction(() => document.querySelector('#scene').readVisitTriangleCount() > 2);
 });
 
 When('j’avance depuis le parvis', async function () {

@@ -1,7 +1,7 @@
 # language: fr
 Fonctionnalité: Visiter la vallée en immersion
 
-  @E2E-02 @CT-VR-02 @CT-VR-03
+  @rendered @E2E-02 @CT-VR-02 @CT-VR-03
   Scénario: Entrer en VR et rouvrir une session immersive
     Étant donné un Quest 3 émulé
     Et que j’ouvre la visite sur ordinateur
@@ -11,7 +11,7 @@ Fonctionnalité: Visiter la vallée en immersion
     Et que j’entre en VR
     Alors une nouvelle session VR immersive s’ouvre
 
-  @E2E-02 @CT-VR-05
+  @rendered @E2E-02 @CT-VR-05
   Scénario: Revenir à la visite lorsque le navigateur refuse la VR
     Étant donné un Quest 3 émulé
     Et que j’ouvre la visite sur ordinateur

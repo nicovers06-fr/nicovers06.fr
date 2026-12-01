@@ -17,7 +17,8 @@ BeforeAll(async function () {
 });
 
 Before(async function ({ pickle }) {
-  const mobile = pickle.tags.some(tag => tag.name === '@mobile');
+  const tags = new Set(pickle.tags.map(tag => tag.name));
+  const mobile = tags.has('@mobile');
   this.context = await browser.newContext({
     baseURL: origin,
     viewport: mobile ? { width: 390, height: 740 } : { width: 480, height: 320 },
@@ -25,6 +26,9 @@ Before(async function ({ pickle }) {
     hasTouch: mobile,
   });
   this.page = await this.context.newPage();
+  await this.page.addInitScript((rendered) => {
+    window.__E2E_DRAW_SCENE = rendered;
+  }, tags.has('@rendered'));
 });
 
 After(async function ({ result }) {
