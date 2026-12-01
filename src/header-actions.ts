@@ -4,8 +4,11 @@ const actions = slot.querySelector<HTMLElement>('.actions')!;
 const buttons = [...actions.querySelectorAll('button')];
 
 function layoutActions() {
+  // Measure the natural widths before the stacked layout stretches the buttons.
+  actions.style.alignItems = 'center';
   const widths = buttons.filter(button => !button.hidden)
     .map(button => button.getBoundingClientRect().width);
+  actions.style.removeProperty('align-items');
   const style = getComputedStyle(actions);
   const frame = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
     + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);

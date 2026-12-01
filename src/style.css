@@ -60,7 +60,7 @@ body { margin: 0; }
   gap: .35rem;
   pointer-events: auto;
 }
-.actions.is-stacked { flex-direction: column; align-items: center; }
+.actions.is-stacked { flex-direction: column; }
 button {
   padding: .58rem .73rem;
   border: 0;
@@ -152,19 +152,19 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .profile-links {
   display: flex;
   flex-wrap: wrap;
-  gap: .75rem;
+  gap: .45rem;
   list-style: none;
   padding: 0;
-  margin: 1.25rem 0 0;
+  margin: .45rem 0 0;
 }
 .profile-links a {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: .5rem;
   background: #344b40;
   color: #f0c882;
 }
 .profile-links a:hover { background: #425f51; }
-.profile-links svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+.profile-links svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
