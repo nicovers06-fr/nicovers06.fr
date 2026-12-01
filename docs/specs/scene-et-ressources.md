@@ -25,7 +25,9 @@ balle au départ et affiche le nombre de coups quand le trou est réussi.
 En mode flat, sélectionner **Jouer** sur une pancarte, puis s’approcher de la
 balle. Orienter le regard dans la direction du tir. Maintenir le bouton gauche
 de la souris ou un doigt immobile pour charger la jauge. Relâcher pour tirer.
-Sur mobile, un glissement active le joystick correspondant.
+Sur mobile, un glissement active le joystick correspondant. En quittant la
+zone du mini-golf, la partie et les scores sont réinitialisés et la jauge de
+puissance disparaît.
 
 L’application crée son éclairage et sa caméra au chargement. Les animations d’eau, les shaders de portail et leurs interactions sont à réaliser ultérieurement. La scène de karaoké et le mini-golf possèdent leurs propres interactions.
 

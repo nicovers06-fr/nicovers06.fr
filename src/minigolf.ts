@@ -44,6 +44,15 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     return verticalRay.intersectObject(object, true)[0];
   }
 
+  const playArea = new Box3();
+  const playerPosition = new Vector3();
+  function inPlayArea() {
+    const listener = xr.isPresenting ? world.player.head : world.player;
+    listener.getWorldPosition(playerPosition);
+    return playerPosition.x >= playArea.min.x && playerPosition.x <= playArea.max.x
+      && playerPosition.z >= playArea.min.z && playerPosition.z <= playArea.max.z;
+  }
+
   let active: Hole | undefined;
   let attempt = 0;
   let hand: SelectionHand | undefined;
@@ -58,7 +67,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
   const rollAxis = new Vector3();
 
   function start(hole: Hole, controller?: SelectionHand) {
-    if (xr.isPresenting !== Boolean(controller)) return;
+    if (xr.isPresenting !== Boolean(controller) || !inPlayArea()) return;
     const previousHole = active;
     active = hole;
     attempt++;
@@ -182,7 +191,7 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
       surface: {
         face,
         actionAt({ x, y }) {
-          if (x < .05 || x > .95 || y < .117 || y > .445) return;
+          if (!inPlayArea() || x < .05 || x > .95 || y < .117 || y > .445) return;
           return { index: 0, activate: controller => start(hole, controller) };
         },
         highlight(index) {
@@ -193,8 +202,11 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
       },
     };
     holes.push(hole);
+    playArea.expandByObject(green).expandByObject(face);
     draw();
   });
+
+  playArea.expandByScalar(1.7);
 
   function resetBall() {
     if (!active) return;
@@ -258,21 +270,29 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
     else velocity.setLength(remaining);
   }
 
-  function changeMode() {
+  function resetGame(clearScores = false) {
     putter!.removeFromParent();
     putter!.visible = false;
     ball!.visible = false;
     previousStrike = undefined;
     active = undefined;
     hand = undefined;
-    for (const hole of holes) hole.draw();
+    velocity.set(0, 0, 0);
+    sinking = 0;
+    lastStrokeTime = -Infinity;
+    attempt++;
+    for (const hole of holes) {
+      if (clearScores) {
+        hole.strokes = 0;
+        hole.completed = false;
+      }
+      hole.draw();
+    }
   }
-  xr.addEventListener('sessionstart', changeMode);
-  xr.addEventListener('sessionend', changeMode);
-
-  const playerPosition = new Vector3();
+  xr.addEventListener('sessionstart', () => resetGame());
+  xr.addEventListener('sessionend', () => resetGame());
   function flatState() {
-    if (xr.isPresenting || !active) return 'inactive';
+    if (xr.isPresenting || !active || !inPlayArea()) return 'inactive';
     if (active.completed) return 'complete';
     if (velocity.lengthSq() > 0) return 'rolling';
     world.player.getWorldPosition(playerPosition);
@@ -295,6 +315,10 @@ export function mountMiniGolf(world: World, landscape: Group, models: Group) {
       return true;
     },
     update(delta: number, elapsed: number) {
+      if (!inPlayArea()) {
+        if (active || holes.some(hole => hole.strokes > 0 || hole.completed)) resetGame(true);
+        return;
+      }
       if (!active) return;
       if (xr.isPresenting && hand) {
         const controller = [...(xr.getSession()?.inputSources ?? [])].find(source =>
