@@ -11,9 +11,9 @@ body { margin: 0; }
 .bar {
   position: fixed;
   inset: 1rem 1rem auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content);
   gap: .8rem;
-  justify-content: space-between;
   align-items: start;
   pointer-events: none;
 }
@@ -23,13 +23,14 @@ body { margin: 0; }
   border-radius: .75rem;
 }
 .identity {
-  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
   max-height: calc(100dvh - 2rem);
   overflow: auto;
   padding: .65rem .9rem;
   pointer-events: auto;
 }
-.identity[open] { width: 23rem; }
+.identity[open] { justify-self: stretch; max-width: 23rem; }
 .identity summary { cursor: pointer; list-style: none; }
 .identity summary::-webkit-details-marker { display: none; }
 .identity summary:focus-visible { outline: 2px solid #f0c882; outline-offset: 3px; }
@@ -43,7 +44,7 @@ body { margin: 0; }
 }
 .profile-toggle::after { content: ''; display: inline-block; margin: 0 0 .16rem .4rem; width: .32rem; height: .32rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .identity[open] .profile-toggle::after { transform: rotate(225deg); }
-.actions { flex-shrink: 0; display: flex; padding: .35rem; gap: .35rem; pointer-events: auto; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; padding: .35rem; gap: .35rem; pointer-events: auto; }
 button {
   padding: .58rem .73rem;
   border: 0;
@@ -77,6 +78,11 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   button { padding-inline: .44rem; }
 }
 
+@media (max-width: 305px) {
+  .bar:has(.identity[open]) { grid-template-columns: minmax(0, 1fr); }
+  .bar:has(.identity[open]) .actions { justify-self: end; }
+}
+
 #scene canvas { touch-action: none; }
 .controls-touch { display: none; }
 @media (pointer: coarse) {
@@ -107,6 +113,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 }
 
 .profile-content {
+  overflow-wrap: anywhere;
   margin-top: .8rem;
   padding-top: .8rem;
   border-top: 1px solid #d4d3b544;
@@ -116,7 +123,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   align-items: center;
   gap: .85rem;
 }
-.profile-names { min-width: 0; overflow-wrap: anywhere; }
+.profile-names { min-width: min-content; }
 #profile-photo:not([src]) { display: none; }
 #profile-photo {
   flex-shrink: 0;
@@ -125,7 +132,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   object-fit: cover;
   border-radius: .5rem;
 }
-#profile h1 { margin: 0; font-size: clamp(1.05rem, 4.8vw, 1.6rem); }
+#profile h1 { margin: 0; white-space: nowrap; font-size: clamp(1.05rem, 4.8vw, 1.6rem); }
 #profile-full-name { margin: .25rem 0 0; color: #d5c8a9; font-size: .9rem; }
 #profile-bio { line-height: 1.55; }
 .profile-links {
