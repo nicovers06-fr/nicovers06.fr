@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
 import { mountTouchJoystick } from './touch-joystick';
 import { configureVrEntry } from './vr-entry';
+import { mountProfileSign, profile } from './profile';
 import './style.css';
 
 const host = document.querySelector<HTMLElement>('#scene')!;
@@ -303,6 +304,7 @@ async function start() {
   const sun = new DirectionalLight('#ffe1b4', 2.35);
   sun.position.set(-13, 22, 11);
   world.scene.add(sky, sun);
+  mountProfileSign(landscape, spawn);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   // Wait for the locomotor to register the ground before placing the player.
@@ -335,7 +337,10 @@ async function start() {
   };
   world.update = updateVisit;
   reset.addEventListener('click', returnToPlaza);
-  world.renderer.xr.addEventListener('sessionstart', returnToPlaza);
+  world.renderer.xr.addEventListener('sessionstart', () => {
+    profile.open = false;
+    returnToPlaza();
+  });
   reset.disabled = false;
   status.hidden = true;
   controls.hidden = false;

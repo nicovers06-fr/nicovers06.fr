@@ -10,7 +10,27 @@
   <body>
     <main id="scene" aria-label="Vallée alpine en 3D"></main>
     <header class="bar">
-      <div class="identity">Portfolio XR <span>Vallée alpine</span></div>
+      <details class="identity" id="profile">
+        <summary>
+          <strong>Portfolio XR</strong>
+          <span class="identity-subtitle">Vallée alpine</span>
+          <span class="profile-toggle">À propos</span>
+        </summary>
+        <section class="profile-content" aria-labelledby="profile-name">
+          <div class="profile-heading">
+            <img id="profile-photo" src="./assets/profile-placeholder.png" alt="Photo de profil provisoire">
+            <div class="profile-names">
+              <h1 id="profile-name">NicoVers06</h1>
+              <p id="profile-full-name">Nicolas Choquet</p>
+            </div>
+          </div>
+          <p id="profile-bio">Je vous invite à découvrir mon portfolio dans cette vallée alpine, pensée pour être explorée sur écran et en réalité virtuelle.</p>
+          <ul class="profile-links" aria-label="Mes profils">
+            <li><a href="https://github.com/nicolachoquet06250">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/nicolas-choquet-23323993">LinkedIn</a></li>
+          </ul>
+        </section>
+      </details>
       <div class="actions">
         <button id="reset" type="button" disabled>Retour au parvis</button>
         <button id="enter" type="button" hidden disabled>Entrer en VR</button>

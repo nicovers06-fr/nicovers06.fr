@@ -22,9 +22,28 @@ body { margin: 0; }
   background: #17251eee;
   border-radius: .75rem;
 }
-.identity { padding: .65rem .9rem; font-size: 1.02rem; font-weight: 700; }
-.identity span { display: block; color: #d5c8a9; font-size: .75rem; font-weight: 400; }
-.actions { display: flex; padding: .35rem; gap: .35rem; pointer-events: auto; }
+.identity {
+  min-width: 0;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: .65rem .9rem;
+  pointer-events: auto;
+}
+.identity[open] { width: 23rem; }
+.identity summary { cursor: pointer; list-style: none; }
+.identity summary::-webkit-details-marker { display: none; }
+.identity summary:focus-visible { outline: 2px solid #f0c882; outline-offset: 3px; }
+.identity strong { font-size: 1.02rem; }
+.identity-subtitle { display: block; color: #d5c8a9; font-size: .75rem; }
+.profile-toggle {
+  display: inline-block;
+  margin-top: .45rem;
+  color: #f0c882;
+  font-size: .8rem;
+}
+.profile-toggle::after { content: ''; display: inline-block; margin: 0 0 .16rem .4rem; width: .32rem; height: .32rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.identity[open] .profile-toggle::after { transform: rotate(225deg); }
+.actions { flex-shrink: 0; display: flex; padding: .35rem; gap: .35rem; pointer-events: auto; }
 button {
   padding: .58rem .73rem;
   border: 0;
@@ -86,3 +105,35 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   background: #e6c88abf;
   box-shadow: 0 0 0 2px #192c2180;
 }
+
+.profile-content {
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px solid #d4d3b544;
+}
+.profile-heading {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.profile-names { min-width: 0; overflow-wrap: anywhere; }
+#profile-photo:not([src]) { display: none; }
+#profile-photo {
+  flex-shrink: 0;
+  width: clamp(2.5rem, 14vw, 4.5rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: .5rem;
+}
+#profile h1 { margin: 0; font-size: clamp(1.05rem, 4.8vw, 1.6rem); }
+#profile-full-name { margin: .25rem 0 0; color: #d5c8a9; font-size: .9rem; }
+#profile-bio { line-height: 1.55; }
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+.profile-links a { color: #f0c882; }
