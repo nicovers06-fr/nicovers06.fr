@@ -93,19 +93,10 @@ Le transfert utilise le port SSH standard 22. À chaque déploiement, SCP suppri
 
 ## Catalogue de karaoké
 
-Dans **Settings → Secrets and variables → Actions → Variables**, renseigner
-`KARAOKE_YOUTUBE_URLS` avec un tableau JSON de liens vers des vidéos que tu as
-l’autorisation de télécharger et de diffuser. Les liens `youtube.com/watch?v=…`
-et `youtu.be/…` sont acceptés. Exemple de forme avec un identifiant fictif
-
-```json
-["https://www.youtube.com/watch?v=ABCDEFGHIJK"]
-```
-
-Lancer **Tester et déployer** sur `main` après une modification de la variable.
-Le job prépare les MP4 H.264/AAC et le catalogue sous `public/assets/karaoke/`.
-Si une vidéo est inaccessible au runner, la préparation échoue et le déploiement
-est suspendu. Une variable vide publie un catalogue vide.
+Les MP4 H.264/AAC et le fichier `catalogue.json` se trouvent dans
+`public/assets/karaoke-local/`. Dans le catalogue, renseigner `title`
+pour le titre affiché et recherché, et `file` pour le nom du MP4.
+L’ordre du tableau détermine l’ordre d’affichage.
 
 Sur le panneau à côté du chalet, chercher un titre avec le clavier de l’écran,
 puis sélectionner un résultat à l’aide du viseur en flat ou d’une manette en VR.

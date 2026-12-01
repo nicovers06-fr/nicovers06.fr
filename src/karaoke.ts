@@ -128,15 +128,23 @@ export function mountKaraoke(landscape: Group, assets: string): SelectionSurface
 
   for (const event of ['playing', 'pause', 'ended']) video.addEventListener(event, draw);
   video.addEventListener('error', () => { message = 'Cette vidéo est indisponible.'; draw(); });
-  void fetch(assets + 'catalogue.json')
-    .then(async response => {
-      if (!response.ok) throw new Error('Catalogue indisponible');
+  async function loadCatalogue(): Promise<Video[]> {
+    try {
+      const response = await fetch(assets + 'catalogue.json');
+      if (!response.ok) return [];
       const entries: Video[] = await response.json();
-      videos = entries.filter(entry => typeof entry.title === 'string' && /^[A-Za-z0-9_-]{11}\.mp4$/.test(entry.file));
-      message = 'Aucune vidéo publiée.';
-    })
-    .catch(() => { message = 'Aucune vidéo publiée.'; })
-    .finally(draw);
+      return entries
+        .filter(entry => typeof entry.title === 'string' && /^[A-Za-z0-9_-]+\.mp4$/.test(entry.file));
+    } catch {
+      return [];
+    }
+  }
+
+  void loadCatalogue().then(entries => {
+    videos = entries;
+    message = 'Aucune vidéo publiée.';
+    draw();
+  });
   draw();
 
   return {

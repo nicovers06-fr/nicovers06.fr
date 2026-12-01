@@ -308,7 +308,7 @@ async function start() {
   sun.position.set(-13, 22, 11);
   world.scene.add(sky, sun);
   const profileSign = mountProfileSign(landscape, spawn);
-  const karaoke = mountKaraoke(landscape, asset('karaoke/'));
+  const karaoke = mountKaraoke(landscape, asset('karaoke-local/'));
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   // Wait for the locomotor to register the ground before placing the player.
