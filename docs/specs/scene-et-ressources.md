@@ -17,7 +17,17 @@ Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la sc
 | [vallee.glb](../../public/assets/vallee.glb) | Scène web compressée Meshopt avec couleurs de base et texture du plan |
 | [spawn.json](../../public/assets/spawn.json) | Position initiale du joueur sous forme d’un tableau `position` de trois nombres finis en mètres |
 
-L’application crée son éclairage et sa caméra au chargement. Les animations d’eau, les shaders de portail et leurs interactions sont à réaliser ultérieurement. Le mini-golf et la scène de karaoké sont des éléments de décor dans la visite actuelle.
+En VR, à chaque départ, viser **Prendre le putter** et
+appuyer sur la gâchette de la manette qui tiendra le club. Frapper la balle
+avec la tête du putter. La pancarte compte les coups, permet de replacer la
+balle au départ et affiche le nombre de coups quand le trou est réussi.
+
+En mode flat, sélectionner **Jouer** sur une pancarte, puis s’approcher de la
+balle. Orienter le regard dans la direction du tir. Maintenir le bouton gauche
+de la souris ou un doigt immobile pour charger la jauge. Relâcher pour tirer.
+Sur mobile, un glissement active le joystick correspondant.
+
+L’application crée son éclairage et sa caméra au chargement. Les animations d’eau, les shaders de portail et leurs interactions sont à réaliser ultérieurement. La scène de karaoké et le mini-golf possèdent leurs propres interactions.
 
 ## Après un nouvel export
 

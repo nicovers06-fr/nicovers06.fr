@@ -73,13 +73,17 @@ export function mountSelection(
   canvas.addEventListener('pointerup', (event) => {
     const start = press;
     clearPress();
-    if (!start || start.id !== event.pointerId || event.button !== 0
+    if (event.defaultPrevented || !start || start.id !== event.pointerId || event.button !== 0
       || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return;
     flatTarget()?.activate();
   });
 
   const onSelect = (event: XRInputSourceEvent) => {
-    if (xr.isPresenting) controllerTarget(event.frame, event.inputSource)?.activate();
+    if (!xr.isPresenting) return;
+    const { handedness } = event.inputSource;
+    controllerTarget(event.frame, event.inputSource)?.activate(
+      handedness === 'left' || handedness === 'right' ? handedness : undefined,
+    );
   };
   let session: XRSession | null = null;
   let nextCheck = 0;
@@ -99,7 +103,7 @@ export function mountSelection(
     nextCheck = 0;
     highlight();
   });
-  return () => {
+  function update() {
     if (!xr.isPresenting && reticle.hidden) reticle.hidden = false;
     const now = performance.now();
     if (now < nextCheck) return;
@@ -119,5 +123,6 @@ export function mountSelection(
     const link = flatTarget();
     reticle.classList.toggle('is-targeting', Boolean(link));
     highlight(link);
-  };
+  }
+  return { update, hasFlatTarget: () => Boolean(flatTarget()) };
 }

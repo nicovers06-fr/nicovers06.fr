@@ -8,6 +8,8 @@ import { configureVrEntry } from './vr-entry';
 import { mountProfileSign, profile } from './profile';
 import { mountSelection } from './scene-selection';
 import { mountKaraoke } from './karaoke';
+import { mountMiniGolf } from './minigolf';
+import { mountFlatGolfInput } from './flat-golf-input';
 import './style.css';
 import './header-actions';
 
@@ -309,6 +311,10 @@ async function start() {
   world.scene.add(sky, sun);
   const profileSign = mountProfileSign(landscape, spawn);
   const karaoke = mountKaraoke(landscape, asset('karaoke-local/'));
+  const golfModels = await new GLTFLoader().loadAsync(asset('mini-golf.glb')).catch(error => {
+    console.warn('Impossible de charger le matériel de mini-golf.', error);
+  });
+  const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   // Wait for the locomotor to register the ground before placing the player.
@@ -323,7 +329,8 @@ async function start() {
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
-  const updateSelection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke].filter(surface => surface !== undefined), world.renderer.xr, world.player);
+  const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
+  const updateGolfInput = golf && mountFlatGolfInput(canvas, golf, selection.hasFlatTarget);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {
@@ -340,7 +347,9 @@ async function start() {
     update(Math.min(delta, 1 / 60), elapsed);
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
-    updateSelection();
+    selection.update();
+    golf?.update(delta, elapsed);
+    updateGolfInput?.();
     karaoke?.updateMicrophone(world.player.getWorldPosition(microphoneListener));
   };
   world.update = updateVisit;
