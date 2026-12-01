@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "nicovers06.fr · Portfolio XR",
+  "short_name": "nicovers06.fr",
+  "description": "Visite interactive de la vallée alpine en flat et en VR.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#182620",
+  "background_color": "#182620",
+  "icons": [
+    { "src": "./assets/logos/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/logos/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

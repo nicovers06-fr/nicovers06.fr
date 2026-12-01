@@ -1,3 +1,4 @@
+import { cacheKaraokeVideo } from './pwa';
 import { createSelectionHighlight } from './selection-highlight';
 import { Box3, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture } from 'three';
 import type { SelectionSurface } from './selection-surface';
@@ -87,6 +88,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
     message = '';
     hover();
     video.src = assets + entry.file;
+    cacheKaraokeVideo(video.src);
     play();
   }
 
@@ -146,7 +148,10 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
   }
 
   for (const event of ['playing', 'pause', 'ended']) video.addEventListener(event, draw);
-  video.addEventListener('error', () => { message = 'Cette vidéo est indisponible.'; draw(); });
+  video.addEventListener('error', () => {
+    message = navigator.onLine ? 'Cette vidéo est indisponible.' : 'Vidéo non enregistrée hors ligne.';
+    draw();
+  });
   async function loadCatalogue(): Promise<Video[]> {
     try {
       const response = await fetch(assets + 'catalogue.json');

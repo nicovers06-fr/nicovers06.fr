@@ -211,3 +211,17 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   margin: .35rem 0;
   accent-color: #f0c882;
 }
+
+#app-update {
+  position: fixed;
+  inset: auto 1rem 8.5rem auto;
+  z-index: 3;
+  max-width: calc(100vw - 2rem);
+  padding: .65rem .8rem;
+  border: 1px solid #d4d3b566;
+  border-radius: .75rem;
+  background: #17251e;
+  color: #fff9e7;
+  font-size: .85rem;
+}
+#app-update button { margin-left: .5rem; background: #f0c882; color: #262018; }

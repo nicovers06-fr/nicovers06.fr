@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build && node scripts/build-docs.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-docs.mjs && node scripts/build-pwa.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "npm run test:unit",
     "test:unit": "vitest run tests/unit",

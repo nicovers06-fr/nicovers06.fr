@@ -4,7 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#182620">
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="./assets/logos/app-48.png">
+    <link rel="apple-touch-icon" href="./assets/logos/app-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="app-build" content="">
     <title>Portfolio XR · Vallée alpine</title>
   </head>
   <body>
@@ -42,6 +45,10 @@
         </div>
       </div>
     </header>
+    <aside id="app-update" hidden aria-label="Mise à jour de l’application">
+      <span role="status">Une nouvelle version est disponible.</span>
+      <button type="button">Rafraîchir</button>
+    </aside>
     <div id="golf-power" hidden>
       <label for="golf-meter">Puissance du tir</label>
       <progress id="golf-meter" value="0" max="1"></progress>
