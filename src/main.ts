@@ -335,11 +335,13 @@ async function start() {
   if (!simulateOnly) await world.renderer.compileAsync(world.scene, world.camera);
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   returnToPlaza();
+  const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
     update(Math.min(delta, 1 / 60), elapsed);
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
     updateSelection();
+    karaoke?.updateMicrophone(world.player.getWorldPosition(microphoneListener));
   };
   world.update = updateVisit;
   reset.addEventListener('click', returnToPlaza);

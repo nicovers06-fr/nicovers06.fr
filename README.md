@@ -101,3 +101,8 @@ L’ordre du tableau détermine l’ordre d’affichage.
 Sur le panneau à côté du chalet, chercher un titre avec le clavier de l’écran,
 puis sélectionner un résultat à l’aide du viseur en flat ou d’une manette en VR.
 La vidéo se lit directement sur le panneau, avec les commandes Lecture et Pause.
+
+**Activer le micro** sur le panneau demande l’autorisation du navigateur.
+Le retour de voix et sa légère réverbération montent progressivement sous
+quatre mètres au sol du micro de scène, en flat comme en VR. **Couper le micro**
+libère le périphérique.

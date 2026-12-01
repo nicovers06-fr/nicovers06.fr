@@ -1,5 +1,6 @@
 import { Box3, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture } from 'three';
 import type { SelectionSurface } from './selection-surface';
+import { createKaraokeMicrophone } from './karaoke-microphone';
 
 interface Video { title: string; file: string }
 interface Button { x: number; y: number; width: number; height: number; activate: () => void }
@@ -7,11 +8,19 @@ interface Button { x: number; y: number; width: number; height: number; activate
 const pageSize = 5;
 const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-export function mountKaraoke(landscape: Group, assets: string): SelectionSurface | undefined {
+export function mountKaraoke(landscape: Group, assets: string): (SelectionSurface & { updateMicrophone: (listener: Vector3) => void }) | undefined {
   const panel = landscape.getObjectByName('Karaoké_·_écran_violet');
   if (!panel) return;
   landscape.updateMatrixWorld(true);
   const bounds = new Box3().setFromObject(panel);
+  const barrel = landscape.getObjectByName('Poubelle_·_chalet');
+  const top = barrel && new Box3().setFromObject(barrel).max.y;
+  if (top !== undefined && top + .05 > bounds.min.y) {
+    const lift = new Vector3(0, top + .05 - bounds.min.y, 0);
+    const parent = panel.parent!;
+    panel.position.copy(parent.worldToLocal(panel.getWorldPosition(new Vector3()).add(lift)));
+    bounds.translate(lift);
+  }
   const center = bounds.getCenter(new Vector3());
   const size = bounds.getSize(new Vector3()).multiplyScalar(.96);
   for (const label of ['Karaoké', '♫']) {
@@ -52,6 +61,9 @@ export function mountKaraoke(landscape: Group, assets: string): SelectionSurface
   let message = 'Chargement du catalogue…';
   let selected: number | undefined;
   const buttons: Button[] = [];
+  const microphone = createKaraokeMicrophone(draw);
+  // Position of the microphone capsule authored in the stage mesh.
+  const microphonePosition = landscape.localToWorld(new Vector3(-12.72, 1.83, -7.16));
 
   function button(label: string, x: number, y: number, width: number, height: number, activate: () => void) {
     ctx.fillStyle = buttons.length === selected ? '#557752' : '#344c43';
@@ -84,7 +96,7 @@ export function mountKaraoke(landscape: Group, assets: string): SelectionSurface
     if (current) {
       ctx.fillStyle = '#fff4da';
       ctx.font = '30px system-ui';
-      ctx.fillText(current.title, 24, 43, 1152);
+      ctx.fillText(current.title, 24, 43, 740);
       ctx.font = '26px system-ui';
       ctx.fillText(message, 450, 505, 720);
       button('Catalogue', 24, 464, 190, 55, () => {
@@ -123,6 +135,12 @@ export function mountKaraoke(landscape: Group, assets: string): SelectionSurface
         button('Vider', 1034, 455, 135, 56, () => { query = ''; page = 0; });
       }
     }
+    if (microphone.error) {
+      ctx.fillStyle = '#fff4da';
+      ctx.font = '23px system-ui';
+      ctx.fillText(microphone.error, 750, 105, 420);
+    }
+    button(microphone.label, 912, 15, 256, 52, () => { void microphone.toggle(); });
     texture.needsUpdate = true;
   }
 
@@ -149,6 +167,10 @@ export function mountKaraoke(landscape: Group, assets: string): SelectionSurface
 
   return {
     face,
+    updateMicrophone: playerPosition => microphone.update(Math.hypot(
+      playerPosition.x - microphonePosition.x,
+      playerPosition.z - microphonePosition.z,
+    )),
     actionAt(uv) {
       const x = uv.x * canvas.width;
       const y = (1 - uv.y) * canvas.height;
