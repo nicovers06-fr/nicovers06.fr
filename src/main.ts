@@ -7,6 +7,7 @@ import { mountTouchJoystick } from './touch-joystick';
 import { configureVrEntry } from './vr-entry';
 import { mountProfileSign, profile } from './profile';
 import './style.css';
+import './header-actions';
 
 const host = document.querySelector<HTMLElement>('#scene')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;

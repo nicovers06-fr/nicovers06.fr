@@ -43,7 +43,10 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
   const name = profile.querySelector('#profile-name')!.textContent!;
   const fullName = profile.querySelector('#profile-full-name')!.textContent!;
   const bio = profile.querySelector('#profile-bio')!.textContent!;
-  const links = [...profile.querySelectorAll<HTMLAnchorElement>('.profile-links a')];
+  const links = [...profile.querySelectorAll<HTMLAnchorElement>('.profile-links a')].map(link => ({
+    icon: new Path2D(link.querySelector('path')!.getAttribute('d')!),
+    url: new URL(link.href),
+  }));
 
   function draw() {
     ctx.fillStyle = '#67432e';
@@ -51,15 +54,15 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     ctx.fillStyle = '#f3e7c9';
     ctx.fillRect(26, 26, 972, 652);
     ctx.fillStyle = '#24392e';
-    const portrait = photo.complete && photo.naturalWidth;
-    if (portrait) {
-      const size = Math.min(photo.naturalWidth, photo.naturalHeight);
-      ctx.drawImage(photo, (photo.naturalWidth - size) / 2, (photo.naturalHeight - size) / 2,
-        size, size, 76, 80, 146, 146);
+    const photoWidth = photo.complete && photo.naturalWidth
+      ? Math.min(146, 146 * photo.naturalWidth / photo.naturalHeight)
+      : 0;
+    if (photoWidth) {
+      ctx.drawImage(photo, 76, 80, photoWidth, photoWidth * photo.naturalHeight / photo.naturalWidth);
     }
     ctx.font = 'bold 61px system-ui';
-    const titleX = portrait ? 256 : 76;
-    ctx.fillText(name, titleX, 143, portrait ? 690 : 870);
+    const titleX = photoWidth ? 110 + photoWidth : 76;
+    ctx.fillText(name, titleX, 143, 946 - titleX);
     ctx.fillStyle = '#515d4f';
     ctx.font = '38px system-ui';
     ctx.fillText(fullName, titleX, 200);
@@ -80,9 +83,14 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
     }
     ctx.fillText(line, 76, y);
     ctx.font = 'bold 30px system-ui';
-    links.forEach((link, i) => {
-      const url = new URL(link.href);
-      ctx.fillText(link.textContent + ' · ' + url.host + url.pathname, 76, 526 + i * 48, 870);
+    links.forEach(({ icon, url }, i) => {
+      const baseline = 526 + i * 48;
+      ctx.save();
+      ctx.translate(76, baseline - 26);
+      ctx.scale(28 / 24, 28 / 24);
+      ctx.fill(icon);
+      ctx.restore();
+      ctx.fillText(url.host + url.pathname, 120, baseline, 826);
     });
     texture.needsUpdate = true;
   }

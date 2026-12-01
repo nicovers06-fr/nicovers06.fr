@@ -12,7 +12,7 @@ body { margin: 0; }
   position: fixed;
   inset: 1rem 1rem auto;
   display: grid;
-  grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content);
+  grid-template-columns: minmax(min-content, 1fr) minmax(var(--actions-minimum, min-content), max-content);
   gap: .8rem;
   align-items: start;
   pointer-events: none;
@@ -44,7 +44,23 @@ body { margin: 0; }
 }
 .profile-toggle::after { content: ''; display: inline-block; margin: 0 0 .16rem .4rem; width: .32rem; height: .32rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .identity[open] .profile-toggle::after { transform: rotate(225deg); }
-.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; padding: .35rem; gap: .35rem; pointer-events: auto; }
+.actions-slot {
+  width: var(--actions-preferred, max-content);
+  min-width: var(--actions-minimum, min-content);
+  max-width: 100%;
+  justify-self: end;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  margin-left: auto;
+  padding: .35rem;
+  gap: .35rem;
+  pointer-events: auto;
+}
+.actions.is-stacked { flex-direction: column; align-items: center; }
 button {
   padding: .58rem .73rem;
   border: 0;
@@ -80,7 +96,6 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
 @media (max-width: 305px) {
   .bar:has(.identity[open]) { grid-template-columns: minmax(0, 1fr); }
-  .bar:has(.identity[open]) .actions { justify-self: end; }
 }
 
 #scene canvas { touch-action: none; }
@@ -128,8 +143,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 #profile-photo {
   flex-shrink: 0;
   width: clamp(2.5rem, 14vw, 4.5rem);
-  aspect-ratio: 1;
-  object-fit: cover;
+  height: auto;
   border-radius: .5rem;
 }
 #profile h1 { margin: 0; white-space: nowrap; font-size: clamp(1.05rem, 4.8vw, 1.6rem); }
@@ -143,4 +157,14 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   padding: 0;
   margin: 1.25rem 0 0;
 }
-.profile-links a { color: #f0c882; }
+.profile-links a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .5rem;
+  background: #344b40;
+  color: #f0c882;
+}
+.profile-links a:hover { background: #425f51; }
+.profile-links svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
