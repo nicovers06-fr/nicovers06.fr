@@ -10,6 +10,7 @@ import { mountSelection } from './scene-selection';
 import { mountKaraoke } from './karaoke';
 import { mountMiniGolf } from './minigolf';
 import { mountFlatGolfInput } from './flat-golf-input';
+import { mountPortals } from './portals';
 import './style.css';
 import './header-actions';
 
@@ -317,6 +318,7 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
+  mountPortals(landscape, asset);
   // Wait for the locomotor to register the ground before placing the player.
   const deadline = performance.now() + 15_000;
   while (!environment.getValue(LocomotionEnvironment, '_initialized')) {
