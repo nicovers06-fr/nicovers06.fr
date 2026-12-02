@@ -2,7 +2,7 @@ import { createPortalInfo, portalInfo } from './portal-info';
 import type { SelectionSurface } from './selection-surface';
 import {
   BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Matrix4, Mesh,
-  Object3D, ShaderMaterial, SRGBColorSpace, TextureLoader,
+  Object3D, Raycaster, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector3,
 } from 'three';
 
 // Cross-sections of the opening in the frame's local coordinates.
@@ -32,15 +32,16 @@ function aperture() {
 
 export function mountPortals(landscape: Object3D, asset: (name: string) => string) {
   const surfaces: SelectionSurface[] = [];
+  const links = new Map<Object3D, string>();
   const textures = new TextureLoader();
   const geometry = aperture();
   const destinations = [
-    { frame: '01', image: 'monopoly', tint: 0xffae66 },
-    { frame: '02', image: 'vrchat', tint: 0xc499ff },
-    { frame: '03', image: 'chess', tint: 0x80d6ff },
+    { frame: '01', image: 'monopoly', tint: 0xffae66, url: 'https://monopoly-xr.nicovers06.fr/' },
+    { frame: '02', image: 'vrchat', tint: 0xc499ff, url: 'https://vrchat.com/home/launch?worldId=wrld_abf7035e-e7f8-45ef-a96b-b5c4cfc91c00' },
+    { frame: '03', image: 'chess', tint: 0x80d6ff, url: 'https://chess-xr.nicovers06.fr/' },
   ] as const;
 
-  for (const { frame, image, tint } of destinations) {
+  for (const { frame, image, tint, url } of destinations) {
     const arch = landscape.getObjectByName(`Portail_${frame}_·_cadre_ouvert`);
     if (!arch) continue;
     arch.updateWorldMatrix(true, false);
@@ -92,6 +93,7 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
       screen.material.uniforms.time.value = performance.now() / 1000;
     };
     arch.add(screen);
+    links.set(screen, url);
     const info = createPortalInfo(portalInfo[image], asset);
     if (info) {
       arch.add(info.panel);
@@ -107,5 +109,43 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
       screen.visible = true;
     });
   }
-  return surfaces;
+  const openings = [...links.keys()];
+  const travel = new Raycaster();
+  const previous = new Vector3();
+  const current = new Vector3();
+  const direction = new Vector3();
+  let tracking = false;
+  let navigating = false;
+
+  function resetTraversal() {
+    tracking = false;
+    navigating = false;
+  }
+
+  window.addEventListener('pageshow', resetTraversal);
+
+  function checkTraversal(viewer: Object3D) {
+    if (navigating) return;
+    viewer.getWorldPosition(current);
+    if (tracking) {
+      // Test the whole movement segment against the shaped opening.
+      direction.subVectors(current, previous);
+      const distance = direction.length();
+      if (distance > 0) {
+        travel.set(previous, direction.multiplyScalar(1 / distance));
+        travel.far = distance;
+        const hit = travel.intersectObjects(openings, false)[0];
+        const destination = hit && links.get(hit.object);
+        if (destination) {
+          navigating = true;
+          window.location.assign(destination);
+          return;
+        }
+      }
+    }
+    previous.copy(current);
+    tracking = true;
+  }
+
+  return { surfaces, checkTraversal, resetTraversal };
 }

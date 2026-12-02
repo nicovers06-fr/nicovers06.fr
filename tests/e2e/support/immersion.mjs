@@ -9,6 +9,7 @@ Given('un Quest 3 émulé', async function () {
     content: emulator + ';(' + (() => {
       const device = new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);
       device.installRuntime({ forceInstall: true });
+      globalThis.testXRDevice = device;
       const request = navigator.xr.requestSession.bind(navigator.xr);
       const sessions = [];
       globalThis.testXR = sessions;

@@ -331,11 +331,12 @@ async function start() {
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
-  const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...portals, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
+  const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...portals.surfaces, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
   const updateGolfInput = golf && mountFlatGolfInput(canvas, golf, selection.hasFlatTarget);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
   const returnToPlaza = () => {
+    portals.resetTraversal();
     world.setAuthoredPlayerPosition(spawn);
     world.player.rotation.y = 0;
     movement.reset();
@@ -349,6 +350,7 @@ async function start() {
     update(Math.min(delta, 1 / 60), elapsed);
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
+    portals.checkTraversal(world.renderer.xr.isPresenting ? world.player.head : world.camera);
     selection.update();
     golf?.update(delta, elapsed);
     updateGolfInput?.();
@@ -356,6 +358,7 @@ async function start() {
   };
   world.update = updateVisit;
   reset.addEventListener('click', returnToPlaza);
+  world.renderer.xr.addEventListener('sessionend', portals.resetTraversal);
   world.renderer.xr.addEventListener('sessionstart', () => {
     profile.open = false;
     returnToPlaza();
