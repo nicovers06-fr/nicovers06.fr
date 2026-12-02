@@ -6,7 +6,7 @@
 
 Le parvis circulaire et sa rose des vents donnent sur le sentier principal. Le chalet, le karaoké et les trois trous de mini-golf se trouvent sur la rive ouest. Une passerelle traverse le ruisseau à l’est. Le sentier rejoint les marches de la terrasse et les trois portails au fond. Le panneau près du parvis présente une vue de dessus du domaine et indique sa propre position avec le repère « Vous êtes ici ». Les deux bancs du parvis sont tangents au bord du cercle et tournés vers son centre. Les trois petits cadres suivent la courbe de la terrasse des portails et s’orientent vers la rose des vents. La grande arche reste en arrière.
 
-Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail ont une ouverture libre pour l’ajout ultérieur de surfaces à shader. Le ruisseau est un maillage horizontal avec des UV. La cascade dispose de sa propre surface.
+Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail sont exportés avec une ouverture libre dans laquelle l’application ajoute les surfaces animées. Le ruisseau est un maillage horizontal avec des UV. La cascade dispose de sa propre surface.
 
 ## Fichiers
 
@@ -29,7 +29,23 @@ Sur mobile, un glissement active le joystick correspondant. En quittant la
 zone du mini-golf, la partie et les scores sont réinitialisés et la jauge de
 puissance disparaît.
 
-L’application crée son éclairage et sa caméra au chargement. Les animations d’eau, les shaders de portail et leurs interactions sont à réaliser ultérieurement. La scène de karaoké et le mini-golf possèdent leurs propres interactions.
+L’application crée son éclairage et sa caméra au chargement.
+
+## Portails
+
+| Arche | Destination |
+| --- | --- |
+| Gauche | [Monopoly City](https://monopoly-xr.nicovers06.fr/) |
+| Centre | [Nocturne dans VRChat](https://vrchat.com/home/launch?worldId=wrld_abf7035e-e7f8-45ef-a96b-b5c4cfc91c00) |
+| Droite | [Chess XR](https://chess-xr.nicovers06.fr/) |
+
+Les images ondulent et se décalent selon le point de vue à l’intérieur des ouvertures. À portée de sélection, viser un portail affiche sa fiche 3D à gauche. Seuls les champs renseignés dans [portal-info.ts](../../src/portal-info.ts) s’affichent. Les images des fiches utilisent un cadrage paysage. Les dates s’affichent telles qu’elles sont saisies.
+
+En flat et en VR, franchir l’ouverture déclenche un tunnel lumineux de la couleur du portail et ouvre la destination dans le même onglet. Le tunnel masque la vallée jusqu’à la navigation. Avec la préférence système de réduction des animations, il apparaît immédiatement et reste fixe.
+
+## Karaoké
+
+L’écran près du chalet propose la recherche dans un catalogue de vidéos MP4 locales et leur lecture en flat et en VR. Le bouton du micro demande l’autorisation du navigateur. Une fois activée, la voix reçoit une amplification et une légère réverbération. Le gain augmente en approchant du micro de scène. À 4 m ou au-delà, le retour audio est muet dans les deux modes.
 
 ## Après un nouvel export
 
