@@ -41,32 +41,37 @@ export function addOnePieceToEntranceMap(landscape: Object3D) {
   ctx.fillRect(446, 313, 12, 4);
   ctx.fillRect(449, 302, 6, 11);
 
-  // Move the existing footer down to make room for the seventh legend item.
-  ctx.fillStyle = '#193730';
-  ctx.fillRect(547, 316, 219, 66);
-  ctx.drawImage(original, original.width * 547 / 800, original.height * 320 / 400,
-    original.width * 219 / 800, original.height * 45 / 400, 547, 344, 219, 45);
-
-  function marker(x: number, y: number) {
+  function marker(x: number, y: number, number: number, legend = false) {
     ctx.beginPath();
-    ctx.arc(x, y, 10, 0, Math.PI * 2);
-    ctx.fillStyle = '#284638';
+    ctx.arc(x, y, legend ? 10 : 9, 0, Math.PI * 2);
+    ctx.fillStyle = legend ? '#385a49' : '#284638';
     ctx.fill();
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = '#ddc98e';
+    ctx.lineWidth = legend ? 1 : 1.4;
+    ctx.strokeStyle = legend ? '#dfca9a' : '#ddc98e';
     ctx.stroke();
-    ctx.fillStyle = '#f7eac5';
-    ctx.font = 'bold 12px system-ui';
+    ctx.fillStyle = '#f8edcb';
+    ctx.font = 'bold 11px "DejaVu Sans", sans-serif';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('7', x, y);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(String(number), x, y + 4);
   }
 
-  marker(427, 323);
-  marker(560, 327);
-  ctx.font = '16px system-ui';
-  ctx.textAlign = 'left';
-  ctx.fillText('Zone One Piece', 580, 327);
+  marker(427, 323, 7);
+
+  // Fit all seven entries in the existing legend above the footer.
+  ctx.fillStyle = '#193730';
+  ctx.fillRect(547, 86, 220, 233);
+  const labels = [
+    'Parvis et accueil', 'Chalet', 'Karaoké', 'Mini-golf',
+    'Passerelle', 'Terrasse des portails', 'Zone One Piece',
+  ];
+  labels.forEach((label, index) => {
+    const y = 100 + index * 34;
+    marker(560, y, index + 1, true);
+    ctx.font = '500 15.33px "DejaVu Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, 580, y + 4.67);
+  });
 
   const revised = print.clone();
   revised.source = new Source(canvas);
