@@ -78,4 +78,6 @@ export function addOnePieceToEntranceMap(landscape: Object3D) {
   revised.needsUpdate = true;
   panel.material = panel.material.clone();
   panel.material.map = revised;
+  // The GLB uses the same print for color and emission.
+  if (panel.material.emissiveMap === print) panel.material.emissiveMap = revised;
 }
