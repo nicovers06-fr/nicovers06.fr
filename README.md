@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/assets/logos/blanc-horizontal.png">
+  <img src="public/assets/logos/noir-horizontal.png" alt="Logo nicovers06.fr" width="480">
+</picture>
+
 # Portfolio XR · Vallée alpine
 
 ![Vue panoramique de la vallée alpine, du parvis aux portails, avec le chalet et le pont sur la rivière.](docs/assets/vallee-alpine.webp)

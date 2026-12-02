@@ -10,7 +10,7 @@ type PortalInfo = {
 // Leave unused fields empty. Images are paths relative to public/assets/.
 export const portalInfo = {
   monopoly: { title: 'Monopoly City', image: 'portals/presentation/monopoly.webp', description: 'Un monopoly multi-joueurs en VR et en Flat', creationDate: 'Le 28 Novembre 2026' },
-  vrchat: { title: 'Nocturne', image: 'portals/presentation/vrchat.webp', description: "Un billard qui se joue comme au mini-golf au millieu d'une salle d'arcade ǃ Vous être le bienvenue dans cette partie de billard pour le moins originale ǃ Le jeu est en plaine phase de tests ⁄ correction de bugs", creationDate: 'Le 18 Septembre 2026' },
+  nocturne: { title: 'Nocturne', image: 'portals/presentation/nocturne.webp', description: "Un billard qui se joue comme au mini-golf au millieu d'une salle d'arcade ǃ Vous être le bienvenue dans cette partie de billard pour le moins originale ǃ Le jeu est en plaine phase de tests ⁄ correction de bugs", creationDate: 'Le 18 Septembre 2026' },
   chess: { title: 'Chess XR', image: 'portals/presentation/chess.webp', description: "Un jeu d'échec en VR et en Flat", creationDate: 'Le 29 Novembre 2026' },
 } satisfies Record<string, PortalInfo>;
 

@@ -37,7 +37,7 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
   const geometry = aperture();
   const destinations = [
     { frame: '01', image: 'monopoly', tint: 0xffae66, url: 'https://monopoly-xr.nicovers06.fr/' },
-    { frame: '02', image: 'vrchat', tint: 0xc499ff, url: 'https://vrchat.com/home/launch?worldId=wrld_abf7035e-e7f8-45ef-a96b-b5c4cfc91c00' },
+    { frame: '02', image: 'nocturne', tint: 0xc499ff, url: 'https://vrchat.com/home/launch?worldId=wrld_abf7035e-e7f8-45ef-a96b-b5c4cfc91c00' },
     { frame: '03', image: 'chess', tint: 0x80d6ff, url: 'https://chess-xr.nicovers06.fr/' },
   ] as const;
 
