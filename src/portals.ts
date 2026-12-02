@@ -30,9 +30,9 @@ function aperture() {
   return geometry;
 }
 
-export function mountPortals(landscape: Object3D, asset: (name: string) => string) {
+export function mountPortals(landscape: Object3D, asset: (name: string) => string, navigate: (url: string, tint: number) => void) {
   const surfaces: SelectionSurface[] = [];
-  const links = new Map<Object3D, string>();
+  const links = new Map<Object3D, { url: string; tint: number }>();
   const textures = new TextureLoader();
   const geometry = aperture();
   const destinations = [
@@ -93,7 +93,7 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
       screen.material.uniforms.time.value = performance.now() / 1000;
     };
     arch.add(screen);
-    links.set(screen, url);
+    links.set(screen, { url, tint });
     const info = createPortalInfo(portalInfo[image], asset);
     if (info) {
       arch.add(info.panel);
@@ -138,7 +138,7 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
         const destination = hit && links.get(hit.object);
         if (destination) {
           navigating = true;
-          window.location.assign(destination);
+          navigate(destination.url, destination.tint);
           return;
         }
       }

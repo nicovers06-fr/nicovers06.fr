@@ -225,3 +225,15 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
   font-size: .85rem;
 }
 #app-update button { margin-left: .5rem; background: #f0c882; color: #262018; }
+
+#portal-transition {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+body:has(#portal-transition:not([hidden])) > :is(header, #reticle, #controls, #status, #golf-power, #app-update, .joystick) {
+  visibility: hidden;
+}

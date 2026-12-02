@@ -11,6 +11,7 @@ import { mountKaraoke } from './karaoke';
 import { mountMiniGolf } from './minigolf';
 import { mountFlatGolfInput } from './flat-golf-input';
 import { mountPortals } from './portals';
+import { mountPortalTransition } from './portal-transition';
 import './style.css';
 import './header-actions';
 
@@ -318,7 +319,8 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
-  const portals = mountPortals(landscape, asset);
+  const transition = mountPortalTransition(world.scene);
+  const portals = mountPortals(landscape, asset, transition.begin);
   // Wait for the locomotor to register the ground before placing the player.
   const deadline = performance.now() + 15_000;
   while (!environment.getValue(LocomotionEnvironment, '_initialized')) {
@@ -348,6 +350,7 @@ async function start() {
   const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
     update(Math.min(delta, 1 / 60), elapsed);
+    if (transition.update()) return;
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
     portals.checkTraversal(world.renderer.xr.isPresenting ? world.player.head : world.camera);
