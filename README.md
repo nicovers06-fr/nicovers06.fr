@@ -1,5 +1,7 @@
 # Portfolio XR · Vallée alpine
 
+![Vue panoramique de la vallée alpine, du parvis aux portails, avec le chalet et le pont sur la rivière.](docs/assets/vallee-alpine.webp)
+
 Application WebXR avec Meta Immersive Web SDK (IWSDK) 1.1.0. Elle démarre au centre de la rose des vents du parvis, face au sentier. Le bouton **Retour au parvis** replace le visiteur à ce point.
 
 ## Lancer en local
