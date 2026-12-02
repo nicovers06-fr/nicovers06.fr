@@ -318,7 +318,7 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
-  mountPortals(landscape, asset);
+  const portals = mountPortals(landscape, asset);
   // Wait for the locomotor to register the ground before placing the player.
   const deadline = performance.now() + 15_000;
   while (!environment.getValue(LocomotionEnvironment, '_initialized')) {
@@ -331,7 +331,7 @@ async function start() {
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
-  const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
+  const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...portals, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
   const updateGolfInput = golf && mountFlatGolfInput(canvas, golf, selection.hasFlatTarget);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);

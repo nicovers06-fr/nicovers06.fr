@@ -58,7 +58,7 @@ export function mountSelection(
         landscape.worldToLocal(beamVector.copy(nearest.point)).sub(beam.position);
         beam.scale.z = beamVector.length();
         beam.quaternion.setFromUnitVectors(negativeZ, beamVector.normalize());
-        beam.material.color.set(action && !blocker ? 0xb6e582 : 0xfff9e7);
+        beam.material.color.set(action?.activate && !blocker ? 0xb6e582 : 0xfff9e7);
       }
     }
     if (!blocker && surface && action) return { surface, ...action };
@@ -104,13 +104,13 @@ export function mountSelection(
     clearPress();
     if (event.defaultPrevented || !start || start.id !== event.pointerId || event.button !== 0
       || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return;
-    flatTarget()?.activate();
+    flatTarget()?.activate?.();
   });
 
   const onSelect = (event: XRInputSourceEvent) => {
     if (!xr.isPresenting) return;
     const { handedness } = event.inputSource;
-    controllerTarget(event.frame, event.inputSource)?.activate(
+    controllerTarget(event.frame, event.inputSource)?.activate?.(
       handedness === 'left' || handedness === 'right' ? handedness : undefined,
     );
   };
@@ -154,8 +154,8 @@ export function mountSelection(
     if (now < nextCheck) return;
     nextCheck = now + 100;
     const link = flatTarget();
-    reticle.classList.toggle('is-targeting', Boolean(link));
+    reticle.classList.toggle('is-targeting', Boolean(link?.activate));
     highlight(link);
   }
-  return { update, hasFlatTarget: () => Boolean(flatTarget()) };
+  return { update, hasFlatTarget: () => Boolean(flatTarget()?.activate) };
 }

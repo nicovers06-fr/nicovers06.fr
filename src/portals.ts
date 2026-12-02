@@ -1,3 +1,5 @@
+import { createPortalInfo, portalInfo } from './portal-info';
+import type { SelectionSurface } from './selection-surface';
 import {
   BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Matrix4, Mesh,
   Object3D, ShaderMaterial, SRGBColorSpace, TextureLoader,
@@ -29,13 +31,14 @@ function aperture() {
 }
 
 export function mountPortals(landscape: Object3D, asset: (name: string) => string) {
+  const surfaces: SelectionSurface[] = [];
   const textures = new TextureLoader();
   const geometry = aperture();
   const destinations = [
     { frame: '01', image: 'monopoly', tint: 0xffae66 },
     { frame: '02', image: 'vrchat', tint: 0xc499ff },
     { frame: '03', image: 'chess', tint: 0x80d6ff },
-  ];
+  ] as const;
 
   for (const { frame, image, tint } of destinations) {
     const arch = landscape.getObjectByName(`Portail_${frame}_·_cadre_ouvert`);
@@ -89,10 +92,20 @@ export function mountPortals(landscape: Object3D, asset: (name: string) => strin
       screen.material.uniforms.time.value = performance.now() / 1000;
     };
     arch.add(screen);
+    const info = createPortalInfo(portalInfo[image], asset);
+    if (info) {
+      arch.add(info.panel);
+      surfaces.push({
+        face: screen,
+        actionAt: () => screen.visible ? { index: 0 } : undefined,
+        highlight: index => info.show(index === 0),
+      });
+    }
     textures.load(asset(`portals/${image}.webp`), texture => {
       texture.colorSpace = SRGBColorSpace;
       screen.material.uniforms.destination.value = texture;
       screen.visible = true;
     });
   }
+  return surfaces;
 }
