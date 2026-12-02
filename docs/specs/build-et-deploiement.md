@@ -47,7 +47,7 @@ Le service worker s’active automatiquement une fois ses ressources en cache et
 
 ## Aperçus de partage
 
-Le HTML de la page d’accueil contient les métadonnées Open Graph et X. Open Graph déclare le logo carré, le logo horizontal, le logo vertical, puis le panorama. La carte grand format de X utilise le panorama JPEG 1200 × 630. Les images sont servies depuis /assets/social/ et les balises utilisent des URL HTTPS absolues.
+Le HTML de la page d’accueil contient les métadonnées Open Graph et X. Open Graph déclare le logo sur deux lignes, puis le panorama. La carte grand format de X utilise le panorama JPEG 1200 × 630. Les images sont servies depuis /assets/social/ et les balises utilisent des URL HTTPS absolues.
 
 ## Publication automatisée
 
