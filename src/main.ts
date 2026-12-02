@@ -12,6 +12,8 @@ import { mountMiniGolf } from './minigolf';
 import { mountFlatGolfInput } from './flat-golf-input';
 import { mountPortals } from './portals';
 import { mountPortalTransition } from './portal-transition';
+import { extendRiver, mountOnePieceZone } from './one-piece-zone';
+import { addOnePieceToEntranceMap } from './entrance-map';
 import './style.css';
 import './header-actions';
 
@@ -21,7 +23,7 @@ const controls = document.querySelector<HTMLParagraphElement>('#controls')!;
 const enter = document.querySelector<HTMLButtonElement>('#enter')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
-const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_·_socle|Chalet_·_(?:enveloppe|vitrages)|Green_·_trou)/u;
+const walkable = /^(Vallée|Sentier_du_parvis|Accès_au_chalet|Accès_au_pont|Terrasse_·_socle|Zone_One_Piece|Chalet_·_(?:enveloppe|vitrages)|Green_·_trou)/u;
 
 function walkableMesh(positions: number[], indices: number[]) {
   const geometry = new BufferGeometry();
@@ -286,6 +288,7 @@ async function start() {
   const spawn = new Vector3(...position);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: landscape } = await loader.loadAsync(asset('vallee.glb'));
+  addOnePieceToEntranceMap(landscape);
   const world = await World.create(host, {
     xr: { sessionMode: SessionMode.ImmersiveVR, offer: 'none' },
     render: { fov: 65, near: .06, far: 220, camera: { position: [0, desktopEyeHeight, 0] } },
@@ -317,6 +320,8 @@ async function start() {
     console.warn('Impossible de charger le matériel de mini-golf.', error);
   });
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
+  extendRiver(landscape);
+  mountOnePieceZone(landscape, asset);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
   const transition = mountPortalTransition(world.scene);
