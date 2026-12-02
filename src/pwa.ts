@@ -14,7 +14,9 @@ if (version && updatePanel && 'serviceWorker' in navigator) {
     const channel = new MessageChannel();
     channel.port1.onmessage = event => {
       channel.port1.close();
-      if (typeof event.data === 'string' && event.data !== version) updatePanel!.hidden = false;
+      if (controller === navigator.serviceWorker.controller && typeof event.data === 'string') {
+        updatePanel!.hidden = event.data === version;
+      }
     };
     controller.postMessage({ type: 'get-version' }, [channel.port2]);
   }

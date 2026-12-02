@@ -11,7 +11,16 @@ const downloads = new Map();
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shellCache);
-    await cache.addAll(precache.map(path => new Request(new URL(path, scope), { cache: 'reload' })));
+    try {
+      await cache.addAll(precache.map(path => new Request(new URL(path, scope), { cache: 'reload' })));
+      const app = await cache.match(new URL('index.html', scope));
+      if (!(await app?.text())?.includes(`name="app-build" content="${version}"`)) {
+        throw new Error('Le document HTML et le service worker proviennent de builds différents.');
+      }
+    } catch (error) {
+      await caches.delete(shellCache);
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });
@@ -89,6 +98,15 @@ async function serveMedia(request, revision) {
 }
 
 async function serveNavigation(request, url) {
+  const relativePath = url.pathname.slice(new URL(scope).pathname.length);
+  if (relativePath === '' || relativePath === 'index.html') {
+    // Serve the HTML that was installed with this worker. The server may
+    // still return an older HTML response while caches or mirrors catch up.
+    const cache = await caches.open(shellCache);
+    const app = await cache.match(new URL('index.html', scope));
+    if (app) return app;
+  }
+
   try {
     return await fetch(request, { cache: 'no-cache' });
   } catch {
