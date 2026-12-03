@@ -1,7 +1,28 @@
+import { natureAudioPreference } from './nature-audio';
 import { createSelectionHighlight } from './selection-highlight';
 import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector2, Vector3 } from 'three';
 
 export const profile = document.querySelector<HTMLDetailsElement>('#profile')!;
+
+const audioToggle = profile.querySelector<HTMLButtonElement>('#nature-audio-toggle')!;
+const audioToggleLabel = audioToggle.querySelector('span')!;
+const audioToggleIcon = audioToggle.querySelector('path')!;
+const speakerOutline = 'M11 5 6 9H3v6h3l5 4Z';
+const muteIcon = speakerOutline + ' M16 9l6 6m0-6-6 6';
+const unmuteIcon = speakerOutline + ' M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12';
+
+function audioActionIcon() {
+  return natureAudioPreference.enabled ? muteIcon : unmuteIcon;
+}
+
+function updateAudioToggle() {
+  audioToggleLabel.textContent = natureAudioPreference.label;
+  audioToggleIcon.setAttribute('d', audioActionIcon());
+  audioToggle.dataset.enabled = String(natureAudioPreference.enabled);
+}
+audioToggle.addEventListener('click', natureAudioPreference.toggle);
+natureAudioPreference.onChange(updateAudioToggle);
+updateAudioToggle();
 
 profile.addEventListener('toggle', () => {
   if (profile.open && document.pointerLockElement) document.exitPointerLock();
@@ -100,9 +121,24 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
       ctx.restore();
       ctx.fillText(url.host + url.pathname, 120, baseline, 826);
     });
+    const buttonTop = linkTop + links.length * rowHeight;
+    ctx.fillStyle = natureAudioPreference.enabled ? '#385448' : '#e5d7b6';
+    ctx.fillRect(60, buttonTop, 904, rowHeight - 4);
+    ctx.fillStyle = natureAudioPreference.enabled ? '#fff4da' : '#24392e';
+    ctx.save();
+    ctx.translate(76, buttonTop + 8);
+    ctx.scale(28 / 24, 28 / 24);
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke(new Path2D(audioActionIcon()));
+    ctx.restore();
+    ctx.fillText(natureAudioPreference.label, 120, buttonTop + 34, 826);
     texture.needsUpdate = true;
   }
   photo.addEventListener('load', draw);
+  natureAudioPreference.onChange(draw);
   draw();
 
   const face = panel([
@@ -121,6 +157,7 @@ export function mountProfileSign(landscape: Group, spawn: Vector3) {
       const py = (1 - y) * canvas.height;
       const row = Math.floor((py - linkTop) / rowHeight);
       if (px < 60 || px > 964 || py - (linkTop + row * rowHeight) >= rowHeight - 4) return;
+      if (row === links.length) return { index: row, activate: natureAudioPreference.toggle };
       const link = links[row];
       if (link) return {
         index: row,

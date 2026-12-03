@@ -15,6 +15,7 @@ import { mountPortalTransition } from './portal-transition';
 import { mountStatueZones } from './statue-zones';
 import { mountRiver } from './river';
 import { mountWaterfall } from './waterfall';
+import { mountNatureAudio } from './nature-audio';
 import { updateEntranceMap } from './entrance-map';
 import './style.css';
 import './header-actions';
@@ -324,6 +325,7 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   const updateRiver = mountRiver(landscape);
   const updateWaterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
+  const updateNatureAudio = mountNatureAudio(landscape, asset);
   mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
@@ -363,7 +365,9 @@ async function start() {
     if (transition.update()) return;
     look.move(Math.min(delta, .05));
     movement.move(Math.min(delta, .05));
-    portals.checkTraversal(world.renderer.xr.isPresenting ? world.player.head : world.camera);
+    const viewer = world.renderer.xr.isPresenting ? world.player.head : world.camera;
+    portals.checkTraversal(viewer);
+    updateNatureAudio(viewer);
     selection.update();
     golf?.update(delta, elapsed);
     updateGolfInput?.();

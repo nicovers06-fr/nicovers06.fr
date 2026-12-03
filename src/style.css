@@ -149,6 +149,22 @@ button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 #profile h1 { margin: 0; white-space: nowrap; font-size: clamp(1.05rem, 4.8vw, 1.6rem); }
 #profile-full-name { margin: .25rem 0 0; color: #d5c8a9; font-size: .9rem; }
 #profile-bio { line-height: 1.55; }
+#nature-audio-toggle {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  text-align: left;
+  background: #e5d7b6;
+  color: #24392e;
+}
+#nature-audio-toggle[data-enabled="true"] {
+  background: #385448;
+  color: #fff4da;
+}
+#nature-audio-toggle svg { width: 1.15em; height: 1.15em; flex: none; }
+#nature-audio-toggle:hover { filter: brightness(1.15); }
+
 .profile-links {
   display: flex;
   flex-wrap: wrap;

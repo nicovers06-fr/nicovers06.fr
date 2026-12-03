@@ -49,6 +49,10 @@ Les images ondulent et se décalent selon le point de vue à l’intérieur des 
 
 En flat et en VR, franchir l’ouverture déclenche un tunnel lumineux de la couleur du portail et ouvre la destination dans le même onglet. Le tunnel masque la vallée jusqu’à la navigation. Avec la préférence système de réduction des animations, il apparaît immédiatement et reste fixe.
 
+## Ambiance sonore
+
+Les sons d’ambiance démarrent après la première interaction avec la visite. La rivière émet une boucle le long de son tracé et le bruit de chute est centré au pied de la cascade. Le volume diminue avec la distance et devient inaudible au-delà de 11 m de la surface de la rivière et de 13 m du point d’impact. Des brises et des chants d’oiseaux ponctuent la visite à intervalles aléatoires dans toute la vallée. En VR, l’écoute des sons d’eau suit la tête du visiteur. Le bouton **Ambiance sonore** se trouve sous la description dans « À propos » en flat et sous les liens sociaux sur la pancarte en VR. Le réglage s’applique aux quatre sons d’ambiance et est mémorisé par le navigateur.
+
 ## Karaoké
 
 L’écran près du chalet propose la recherche dans un catalogue de vidéos MP4 locales et leur lecture en flat et en VR. Le bouton du micro demande l’autorisation du navigateur. Une fois activée, la voix reçoit une amplification et une légère réverbération. Le gain augmente en approchant du micro de scène. À 4 m ou au-delà, le retour audio est muet dans les deux modes.
