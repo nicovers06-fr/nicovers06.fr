@@ -7,6 +7,8 @@ export function createSelectionHighlight(face: Mesh, canvas: HTMLCanvasElement) 
   const height = max.y - min.y;
   const overlay = new Mesh(new PlaneGeometry(1, 1),
     new MeshBasicMaterial({ color: 0xc3eb9e, transparent: true, opacity: .25, depthWrite: false }));
+  // Keep the tint above transparent panels when viewed from an angle.
+  overlay.renderOrder = face.renderOrder + 1;
   overlay.visible = false;
   face.add(overlay);
 

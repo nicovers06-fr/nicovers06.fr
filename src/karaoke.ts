@@ -8,7 +8,7 @@ interface Video { title: string; file: string }
 interface Button { x: number; y: number; width: number; height: number; activate: () => void }
 
 const pageSize = 5;
-const videoAreaHeight = 440;
+const videoAreaHeight = 415;
 
 function formatTime(seconds: number) {
   const whole = Math.floor(seconds);
@@ -76,9 +76,14 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
   let message = 'Chargement du catalogue…';
   const hover = createSelectionHighlight(face, canvas);
   const buttons: Button[] = [];
+  let controlScaleX = 1;
   const microphone = createKaraokeMicrophone(draw);
   // Position of the microphone capsule authored in the stage mesh.
   const microphonePosition = landscape.localToWorld(new Vector3(-12.72, 1.83, -7.16));
+
+  function registerButton(x: number, y: number, width: number, height: number, activate: () => void) {
+    buttons.push({ x: x * controlScaleX, y, width: width * controlScaleX, height, activate });
+  }
 
   function button(label: string, x: number, y: number, width: number, height: number, activate: () => void) {
     ctx.fillStyle = '#344c43';
@@ -86,16 +91,14 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
     ctx.fillStyle = '#fff4da';
     ctx.font = '26px system-ui';
     ctx.fillText(label, x + 12, y + height / 2 + 9, width - 24);
-    buttons.push({ x, y, width, height, activate });
+    registerButton(x, y, width, height, activate);
   }
 
-  function microphoneButton(x: number, y: number) {
-    const width = 76;
-    const height = 52;
+  function microphoneButton(x: number, y: number, width: number, height: number) {
     ctx.fillStyle = '#344c43';
     ctx.fillRect(x, y, width, height);
     ctx.save();
-    ctx.translate(x + 24, y + 12);
+    ctx.translate(x + (width - 28) / 2, y + (height - 28) / 2);
     ctx.strokeStyle = microphone.active ? '#f2c985' : '#fff4da';
     ctx.globalAlpha = microphone.pending ? .5 : 1;
     ctx.lineWidth = 2.5;
@@ -114,7 +117,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
     }
     ctx.stroke();
     ctx.restore();
-    buttons.push({ x, y, width, height, activate: () => { void microphone.toggle(); } });
+    registerButton(x, y, width, height, () => { void microphone.toggle(); });
   }
 
   function play() {
@@ -139,8 +142,13 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (current) {
       if (picture.visible) ctx.clearRect(0, 0, canvas.width, videoAreaHeight);
+      // Match the horizontal drawing units to the physical proportions of the panel.
+      const playbackWidth = Math.max(430, canvas.height * size.x * face.scale.x / (size.y * face.scale.y));
+      controlScaleX = canvas.width / playbackWidth;
+      ctx.save();
+      ctx.scale(controlScaleX, 1);
       ctx.font = 'bold 30px system-ui';
-      const titleWidth = Math.min(ctx.measureText(current.title).width, 820);
+      const titleWidth = Math.min(ctx.measureText(current.title).width, playbackWidth - 72);
       ctx.fillStyle = 'rgba(20, 33, 27, .58)';
       ctx.fillRect(20, 15, titleWidth + 32, 52);
       ctx.fillStyle = '#fff4da';
@@ -148,35 +156,51 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
 
       const duration = Number.isFinite(video.duration) ? video.duration : 0;
       const progress = duration > 0 ? Math.min(video.currentTime / duration, 1) : 0;
+      const inset = 24;
+      const buttonTop = 453;
+      const buttonHeight = 66;
+      const iconWidth = 62;
+      const catalogueWidth = 148;
+      const catalogueX = playbackWidth - inset - catalogueWidth;
+      const microphoneX = catalogueX - iconWidth - 12;
+      const trackWidth = playbackWidth - 2 * inset;
       ctx.fillStyle = '#405b4e';
-      ctx.fillRect(24, 450, 1152, 8);
+      ctx.fillRect(inset, 430, trackWidth, 8);
       ctx.fillStyle = '#f2c985';
-      ctx.fillRect(24, 450, 1152 * progress, 8);
+      ctx.fillRect(inset, 430, trackWidth * progress, 8);
 
-      ctx.fillRect(24, 472, 76, 52);
+      ctx.fillRect(inset, buttonTop, iconWidth, buttonHeight);
       ctx.fillStyle = '#17251e';
+      ctx.save();
+      ctx.translate(inset + iconWidth / 2, buttonTop + buttonHeight / 2);
       if (video.paused) {
         ctx.beginPath();
-        ctx.moveTo(55, 485);
-        ctx.lineTo(55, 511);
-        ctx.lineTo(76, 498);
+        ctx.moveTo(-8, -13);
+        ctx.lineTo(-8, 13);
+        ctx.lineTo(13, 0);
         ctx.fill();
       } else {
-        ctx.fillRect(53, 485, 6, 26);
-        ctx.fillRect(65, 485, 6, 26);
+        ctx.fillRect(-9, -13, 6, 26);
+        ctx.fillRect(3, -13, 6, 26);
       }
-      buttons.push({ x: 24, y: 472, width: 76, height: 52, activate: () => {
+      ctx.restore();
+      registerButton(inset, buttonTop, iconWidth, buttonHeight, () => {
         if (video.paused) play();
         else video.pause();
-      } });
+      });
 
       ctx.font = '26px system-ui';
       ctx.fillStyle = '#fff4da';
-      ctx.fillText(`${formatTime(video.currentTime)} / ${duration ? formatTime(duration) : '–:––'}`, 120, 507);
+      const timeX = inset + iconWidth + 18;
       const status = microphone.error || message;
-      if (status) ctx.fillText(status, 330, 507, 558);
-      microphoneButton(898, 472);
-      button('Catalogue', 986, 472, 190, 52, () => {
+      if (status) {
+        ctx.fillText(status, timeX, 495, microphoneX - timeX - 12);
+      } else {
+        ctx.fillText(`${formatTime(video.currentTime)} / ${duration ? formatTime(duration) : '–:––'}`,
+          timeX, 495, microphoneX - timeX - 12);
+      }
+      microphoneButton(microphoneX, buttonTop, iconWidth, buttonHeight);
+      button('Catalogue', catalogueX, buttonTop, catalogueWidth, buttonHeight, () => {
         current = undefined;
         video.pause();
         picture.visible = false;
@@ -184,6 +208,8 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
         panel.visible = true;
         hover();
       });
+      ctx.restore();
+      controlScaleX = 1;
     } else {
       const results = videos.filter(entry => normalize(entry.title).includes(normalize(query.trim())));
       ctx.fillStyle = '#fff4da';
@@ -214,7 +240,7 @@ export function mountKaraoke(landscape: Group, assets: string): (SelectionSurfac
         ctx.font = '23px system-ui';
         ctx.fillText(microphone.error, 750, 105, 420);
       }
-      microphoneButton(1100, 15);
+      microphoneButton(1100, 15, 76, 52);
     }
     texture.needsUpdate = true;
   }
