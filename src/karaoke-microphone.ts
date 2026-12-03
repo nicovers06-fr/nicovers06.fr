@@ -110,10 +110,8 @@ export function createKaraokeMicrophone(onChange: () => void) {
   return {
     toggle,
     update,
-    get label() {
-      if (pending) return 'Autorisation…';
-      return stream ? 'Couper le micro' : 'Activer le micro';
-    },
+    get active() { return Boolean(stream); },
+    get pending() { return pending; },
     get error() { return error; },
   };
 }
