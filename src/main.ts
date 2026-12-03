@@ -13,6 +13,7 @@ import { mountFlatGolfInput } from './flat-golf-input';
 import { mountPortals } from './portals';
 import { mountPortalTransition } from './portal-transition';
 import { mountStatueZones } from './statue-zones';
+import { mountGolfFlags } from './golf-flags';
 import { mountRiver } from './river';
 import { mountWaterfall } from './waterfall';
 import { mountNatureAudio } from './nature-audio';
@@ -324,6 +325,7 @@ async function start() {
   });
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   const updateRiver = mountRiver(landscape);
+  const updateGolfFlags = mountGolfFlags(landscape);
   const updateWaterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
   const natureAudio = mountNatureAudio(landscape, asset);
   mountStatueZones(landscape, asset);
@@ -360,6 +362,7 @@ async function start() {
   const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
     updateRiver?.(elapsed);
+    updateGolfFlags(elapsed);
     updateWaterfall?.(elapsed);
     update(Math.min(delta, 1 / 60), elapsed);
     if (transition.update()) return;
