@@ -76,15 +76,16 @@ export function mountNatureAudio(landscape: Group, asset: (name: string) => stri
   let waterfallSound: WaterSound | undefined;
   let nextUpdate = 0;
   let started = false;
+  let portalCue: AudioBuffer | undefined;
 
-  async function load(ctx: AudioContext, name: string) {
-    const response = await fetch(asset(`ambiance/${name}.wav`));
-    if (!response.ok) throw new Error(`Son d’ambiance indisponible · ${name}`);
+  async function load(ctx: AudioContext, path: string) {
+    const response = await fetch(asset(path));
+    if (!response.ok) throw new Error(`Son indisponible · ${path}`);
     return ctx.decodeAudioData(await response.arrayBuffer());
   }
 
   async function waterLoop(ctx: AudioContext, file: string) {
-    const buffer = await load(ctx, file);
+    const buffer = await load(ctx, `ambiance/${file}.wav`);
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
@@ -109,11 +110,12 @@ export function mountNatureAudio(landscape: Group, asset: (name: string) => stri
         output = ctx.createGain();
         output.gain.value = enabled ? .78 : 0;
         output.connect(ctx.destination);
+        void load(ctx, 'portails/teleportation.wav').then(buffer => { portalCue = buffer; }).catch(() => {});
         const reportError = (error: unknown) => console.warn('Impossible de charger une ambiance de la vallée.', error);
         if (sections.length) void waterLoop(ctx, 'riviere').then(sound => { riverSound = sound; }).catch(reportError);
         if (waterfallOrigin) void waterLoop(ctx, 'cascade').then(sound => { waterfallSound = sound; }).catch(reportError);
         for (const [index, cue] of cues.entries()) {
-          void load(ctx, cue.file).then(buffer => {
+          void load(ctx, `ambiance/${cue.file}.wav`).then(buffer => {
             cue.buffer = buffer;
             cue.next = ctx.currentTime + 4 + index * 6 + Math.random() * 6;
           }).catch(reportError);
@@ -145,7 +147,24 @@ export function mountNatureAudio(landscape: Group, asset: (name: string) => stri
     target.positionZ.setTargetAtTime(point.z, now, .045);
   }
 
-  return (viewer: Object3D) => {
+  function playPortalCue(onEnded: () => void) {
+    if (!context || context.state !== 'running' || !portalCue) return;
+    const source = context.createBufferSource();
+    source.buffer = portalCue;
+    source.connect(context.destination);
+    source.onended = () => {
+      source.disconnect();
+      onEnded();
+    };
+    source.start();
+    return () => {
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    };
+  }
+
+  function update(viewer: Object3D) {
     const ctx = context;
     if (!started || !ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
@@ -202,5 +221,7 @@ export function mountNatureAudio(landscape: Group, asset: (name: string) => stri
       source.start(now);
       cue.next = now + cue.buffer.duration + cue.interval[0] + Math.random() * (cue.interval[1] - cue.interval[0]);
     }
-  };
+  }
+
+  return { update, playPortalCue };
 }

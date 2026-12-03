@@ -325,11 +325,11 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   const updateRiver = mountRiver(landscape);
   const updateWaterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
-  const updateNatureAudio = mountNatureAudio(landscape, asset);
+  const natureAudio = mountNatureAudio(landscape, asset);
   mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
-  const transition = mountPortalTransition(world.scene);
+  const transition = mountPortalTransition(world.scene, natureAudio.playPortalCue);
   const portals = mountPortals(landscape, asset, transition.begin);
   // Wait for the locomotor to register the ground before placing the player.
   const deadline = performance.now() + 15_000;
@@ -367,7 +367,7 @@ async function start() {
     movement.move(Math.min(delta, .05));
     const viewer = world.renderer.xr.isPresenting ? world.player.head : world.camera;
     portals.checkTraversal(viewer);
-    updateNatureAudio(viewer);
+    natureAudio.update(viewer);
     selection.update();
     golf?.update(delta, elapsed);
     updateGolfInput?.();

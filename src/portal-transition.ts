@@ -1,6 +1,9 @@
 import { Color, Mesh, Object3D, PlaneGeometry, ShaderMaterial, Vector4 } from 'three';
 
-export function mountPortalTransition(scene: Object3D) {
+export function mountPortalTransition(
+  scene: Object3D,
+  playCue: (onEnded: () => void) => (() => void) | undefined,
+) {
   const panel = document.querySelector<HTMLElement>('#portal-transition')!;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const viewport = new Vector4();
@@ -73,6 +76,7 @@ export function mountPortalTransition(scene: Object3D) {
 
   let started: number | undefined;
   let navigationTimer: number | undefined;
+  let stopCue: (() => void) | undefined;
 
   function update() {
     if (started === undefined) return false;
@@ -91,12 +95,25 @@ export function mountPortalTransition(scene: Object3D) {
     cover.visible = true;
     if (document.pointerLockElement) document.exitPointerLock();
     update();
-    navigationTimer = window.setTimeout(() => window.location.assign(url), 1200);
+    const navigate = () => {
+      window.clearTimeout(navigationTimer);
+      stopCue?.();
+      stopCue = undefined;
+      window.location.assign(url);
+    };
+    stopCue = playCue(() => {
+      stopCue = undefined;
+      navigate();
+    });
+    // Preserve navigation if audio is unavailable or interrupted.
+    navigationTimer = window.setTimeout(navigate, stopCue ? 1600 : 1200);
   }
 
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     window.clearTimeout(navigationTimer);
+    stopCue?.();
+    stopCue = undefined;
     started = undefined;
     panel.hidden = true;
     cover.visible = false;
