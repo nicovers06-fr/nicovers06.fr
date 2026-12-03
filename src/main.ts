@@ -12,7 +12,8 @@ import { mountMiniGolf } from './minigolf';
 import { mountFlatGolfInput } from './flat-golf-input';
 import { mountPortals } from './portals';
 import { mountPortalTransition } from './portal-transition';
-import { extendRiver, mountStatueZones } from './statue-zones';
+import { mountStatueZones } from './statue-zones';
+import { mountRiver } from './river';
 import { updateEntranceMap } from './entrance-map';
 import './style.css';
 import './header-actions';
@@ -320,7 +321,7 @@ async function start() {
     console.warn('Impossible de charger le matériel de mini-golf.', error);
   });
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
-  extendRiver(landscape);
+  const updateRiver = mountRiver(landscape);
   mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
@@ -354,6 +355,7 @@ async function start() {
   returnToPlaza();
   const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
+    updateRiver?.(elapsed);
     update(Math.min(delta, 1 / 60), elapsed);
     if (transition.update()) return;
     look.move(Math.min(delta, .05));

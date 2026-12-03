@@ -1,5 +1,5 @@
 import {
-  Box3, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Group, Matrix4, Mesh,
+  Box3, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Group, Mesh,
   MeshStandardMaterial, Raycaster, Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -37,29 +37,6 @@ function surface(positions: number[], indices: number[], material: MeshStandardM
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return new Mesh(geometry, material);
-}
-
-export function extendRiver(landscape: Group) {
-  const river = landscape.getObjectByName('Eau_·_surface_plane_pour_shader');
-  river?.updateWorldMatrix(true, true);
-  river?.traverse(object => {
-    if (!(object instanceof Mesh)) return;
-    const geometry = object.geometry.clone();
-    const source = geometry.getAttribute('position');
-    const inverse = new Matrix4().copy(object.matrixWorld).invert();
-    const point = new Vector3();
-    const vertices: number[] = [];
-    for (let i = 0; i < source.count; i++) {
-      point.fromBufferAttribute(source, i).applyMatrix4(object.matrixWorld);
-      if (point.z > 20.95) point.z = 29;
-      if (point.z < -31.95) point.z = -46;
-      vertices.push(...point.applyMatrix4(inverse).toArray());
-    }
-    geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
-    object.geometry = geometry;
-  });
 }
 
 export function mountStatueZones(landscape: Group, asset: (name: string) => string) {

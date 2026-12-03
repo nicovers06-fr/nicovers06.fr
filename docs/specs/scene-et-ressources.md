@@ -35,7 +35,7 @@ L’application crée son éclairage et sa caméra au chargement.
 
 Depuis la sortie du pont sur la rive opposée, un sentier mène à la place One Piece, à droite du parvis vu depuis le spawn. La statue de Luffy Gear 5 est centrée sur la place. L’application charge le GLB texturé optimisé pour WebXR indépendamment du décor principal. Le modèle source est conservé dans les ressources publiques. Le sentier et la place participent aux collisions. Sur le plan d’entrée, le repère 7 situe la place et le tracé indique le parcours depuis le pont. Depuis cette place, le sentier se prolonge vers la zone Marvel, au repère 8. La statue en pierre d’Iron Man occupe le centre de la place Marvel et son modèle web est chargé depuis `assets/iron-man.glb`.
 
-La surface de la rivière reste plane. L’application prolonge le maillage derrière la cascade et vers la limite rocheuse côté parvis, jusque sous les falaises.
+La surface de la rivière reste plane. Un shader anime le courant du côté du parvis vers le fond de la vallée. Un masque calculé au chargement à partir des intersections avec le niveau de l’eau localise l’écume autour des rochers, des berges et des culées du pont et dévie localement les filets du courant. La préférence système de réduction des animations fige le courant. L’application prolonge le maillage derrière la cascade et vers la limite rocheuse côté parvis, jusque sous les falaises.
 
 ## Portails
 
