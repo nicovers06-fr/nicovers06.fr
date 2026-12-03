@@ -6,7 +6,7 @@
 
 Le parvis circulaire et sa rose des vents donnent sur le sentier principal. Le chalet, le karaoké et les trois trous de mini-golf se trouvent sur la rive ouest. Une passerelle traverse le ruisseau à l’est. Le sentier rejoint les marches de la terrasse et les trois portails au fond. Le panneau près du parvis présente une vue de dessus du domaine et indique sa propre position avec le repère « Vous êtes ici ». Les deux bancs du parvis sont tangents au bord du cercle et tournés vers son centre. Les trois petits cadres suivent la courbe de la terrasse des portails et s’orientent vers la rose des vents. La grande arche reste en arrière.
 
-Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail sont exportés avec une ouverture libre dans laquelle l’application ajoute les surfaces animées. Le ruisseau est un maillage horizontal avec des UV. La cascade dispose de sa propre surface.
+Les drapeaux, bancs, poubelles et pancartes sont des objets distincts dans la scène Blender. Les trois cadres de portail sont exportés avec une ouverture libre dans laquelle l’application ajoute les surfaces animées. Le ruisseau est un maillage horizontal avec des UV. La cascade utilise un maillage distinct, incurvé au sommet et légèrement évasé à l’arrivée. Son shader anime des filets descendants et une surface d’écume dédiée couvre la zone d’impact. Des gerbes et des gouttelettes en relief, modélisées et animées dans Blender, sont chargées depuis `assets/cascade-ecume.glb`. La réduction des animations fige ces effets.
 
 ## Fichiers
 

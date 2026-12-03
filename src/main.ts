@@ -14,6 +14,7 @@ import { mountPortals } from './portals';
 import { mountPortalTransition } from './portal-transition';
 import { mountStatueZones } from './statue-zones';
 import { mountRiver } from './river';
+import { mountWaterfall } from './waterfall';
 import { updateEntranceMap } from './entrance-map';
 import './style.css';
 import './header-actions';
@@ -322,6 +323,7 @@ async function start() {
   });
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   const updateRiver = mountRiver(landscape);
+  const updateWaterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
   mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
   const { collision, environment } = mountCollision(world, landscape, spawn);
@@ -356,6 +358,7 @@ async function start() {
   const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
     updateRiver?.(elapsed);
+    updateWaterfall?.(elapsed);
     update(Math.min(delta, 1 / 60), elapsed);
     if (transition.update()) return;
     look.move(Math.min(delta, .05));
