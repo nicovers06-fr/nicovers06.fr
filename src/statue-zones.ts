@@ -6,8 +6,30 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const center = new Vector3(21.3, .31, 7.8);
-const radius = 3.2;
+const zones = [
+  {
+    name: 'Zone_One_Piece',
+    statueName: 'Luffy_Gear_5',
+    model: 'luffy-gear-5-web.glb',
+    center: new Vector3(21.3, .31, 7.8),
+    radius: 3.2,
+    approach: [[15.1, -4.66], [16.2, -4.1], [17.6, -2.8], [19.9, .8], [21.3, 5.05]],
+    colors: ['#b09776', '#655448', '#cba360'],
+    rotation: Math.PI / 2,
+    height: 3.5,
+  },
+  {
+    name: 'Zone_Marvel',
+    statueName: 'Iron_Man',
+    model: 'iron-man.glb',
+    center: new Vector3(22.7, .36, 16.4),
+    radius: 2.85,
+    approach: [[23.8, 8.5], [25.25, 9.2], [25.45, 11.6], [24.5, 13.1], [23.65, 14.15]],
+    colors: ['#a59788', '#644b46', '#ae6653'],
+    rotation: Math.PI - .35,
+    height: 3.65,
+  },
+];
 
 function surface(positions: number[], indices: number[], material: MeshStandardMaterial) {
   const geometry = new BufferGeometry();
@@ -40,7 +62,12 @@ export function extendRiver(landscape: Group) {
   });
 }
 
-export function mountOnePieceZone(landscape: Group, asset: (name: string) => string) {
+export function mountStatueZones(landscape: Group, asset: (name: string) => string) {
+  for (const zone of zones) mountStatueZone(landscape, asset, zone);
+}
+
+function mountStatueZone(landscape: Group, asset: (name: string) => string, config: typeof zones[number]) {
+  const { center, radius } = config;
   const terrain = landscape.getObjectByName('Vallée_·_relief,_berges_et_ravin');
   if (!terrain) return;
   terrain.updateWorldMatrix(true, true);
@@ -51,11 +78,11 @@ export function mountOnePieceZone(landscape: Group, asset: (name: string) => str
   }
 
   const zone = new Group();
-  zone.name = 'Zone_One_Piece';
+  zone.name = config.name;
   landscape.add(zone);
-  const paving = new MeshStandardMaterial({ color: '#b09776', roughness: 1 });
-  const border = new MeshStandardMaterial({ color: '#655448', roughness: 1 });
-  const gold = new MeshStandardMaterial({ color: '#cba360', roughness: .8 });
+  const paving = new MeshStandardMaterial({ color: config.colors[0], roughness: 1 });
+  const border = new MeshStandardMaterial({ color: config.colors[1], roughness: 1 });
+  const gold = new MeshStandardMaterial({ color: config.colors[2], roughness: .8 });
 
   const plazaPoints = center.toArray();
   const pavement: number[] = [];
@@ -83,14 +110,10 @@ export function mountOnePieceZone(landscape: Group, asset: (name: string) => str
     zone.add(surface(points, faces, material));
   }
   ring(radius, radius, center.y, true, border);
-  ring(2.78, 2.92, center.y + .008, false, border);
-  ring(2.85, 2.89, center.y + .016, false, gold);
+  ring(radius - .42, radius - .28, center.y + .008, false, border);
+  ring(radius - .35, radius - .31, center.y + .016, false, gold);
 
-  const route = new CatmullRomCurve3([
-    new Vector3(15.1, 0, -4.66), new Vector3(16.2, 0, -4.1),
-    new Vector3(17.6, 0, -2.8), new Vector3(19.9, 0, .8),
-    new Vector3(center.x, 0, center.z - radius + .45),
-  ]);
+  const route = new CatmullRomCurve3(config.approach.map(([x, z]) => new Vector3(x, 0, z)));
   const path: number[] = [];
   const triangles: number[] = [];
   for (let i = 0; i <= 30; i++) {
@@ -103,7 +126,9 @@ export function mountOnePieceZone(landscape: Group, asset: (name: string) => str
       const z = point.z - tangent.x * offset;
       const localGround = height(px, z) + .045;
       const join = Math.max(0, (t - .86) / .14);
-      path.push(px, localGround + (center.y - localGround) * join, z);
+      const start = config.name === 'Zone_Marvel' ? Math.max(0, 1 - t / .18) : 0;
+      const approachHeight = localGround + (.31 - localGround) * start;
+      path.push(px, approachHeight + (center.y - approachHeight) * join, z);
     }
     if (i > 0) {
       const a = i * 2;
@@ -113,16 +138,16 @@ export function mountOnePieceZone(landscape: Group, asset: (name: string) => str
   zone.add(surface(path, triangles, new MeshStandardMaterial({ color: '#ab8055', roughness: 1 })));
 
   // The detailed statue loads independently of the walkable scene.
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(asset('luffy-gear-5-web.glb'), ({ scene: statue }) => {
-    statue.name = 'Luffy_Gear_5';
-    statue.rotation.y = Math.PI / 2;
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(asset(config.model), ({ scene: statue }) => {
+    statue.name = config.statueName;
+    statue.rotation.y = config.rotation;
     const bounds = new Box3().setFromObject(statue, true);
     const size = bounds.getSize(new Vector3());
     if (size.y <= 0) return;
-    const scale = 3.5 / size.y;
+    const scale = config.height / size.y;
     statue.scale.setScalar(scale);
     const middle = bounds.getCenter(new Vector3());
     statue.position.set(center.x - middle.x * scale, center.y - bounds.min.y * scale, center.z - middle.z * scale);
     landscape.add(statue);
-  }, undefined, error => console.warn('Impossible de charger la statue de Luffy.', error));
+  }, undefined, error => console.warn(`Impossible de charger la statue ${config.statueName}.`, error));
 }

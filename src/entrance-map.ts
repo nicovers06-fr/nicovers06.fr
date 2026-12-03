@@ -1,6 +1,6 @@
 import { Mesh, MeshStandardMaterial, Object3D, Source } from 'three';
 
-export function addOnePieceToEntranceMap(landscape: Object3D) {
+export function updateEntranceMap(landscape: Object3D) {
   const panel = landscape.getObjectByName('Plan_du_domaine_·_impression');
   if (!(panel instanceof Mesh) || !(panel.material instanceof MeshStandardMaterial)) return;
   const print = panel.material.map;
@@ -23,23 +23,31 @@ export function addOnePieceToEntranceMap(landscape: Object3D) {
   ctx.bezierCurveTo(450, 218, 470, 250, 457, 289);
   ctx.stroke();
 
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#6e5946';
-  ctx.fillStyle = '#c9ab83';
   ctx.beginPath();
-  ctx.ellipse(452, 311, 35, 29, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = '#9b7a56';
-  ctx.beginPath();
-  ctx.ellipse(452, 311, 29, 23, 0, 0, Math.PI * 2);
+  ctx.moveTo(478, 317);
+  ctx.bezierCurveTo(502, 326, 496, 348, 481, 358);
   ctx.stroke();
 
-  // A small stepped plinth represents the statue at the center of the plaza.
-  ctx.fillStyle = '#6e5946';
-  ctx.fillRect(442, 317, 20, 4);
-  ctx.fillRect(446, 313, 12, 4);
-  ctx.fillRect(449, 302, 6, 11);
+  function plaza(x: number, y: number, width: number, height: number, color: string) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#6e5946';
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, width, height, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#9b7a56';
+    ctx.beginPath();
+    ctx.ellipse(x, y, width - 5, height - 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#6e5946';
+    ctx.fillRect(x - 9, y + 5, 18, 4);
+    ctx.fillRect(x - 5, y + 1, 10, 4);
+    ctx.fillRect(x - 2, y - 8, 4, 9);
+  }
+  plaza(452, 311, 35, 29, '#c9ab83');
+  plaza(466, 365, 27, 21, '#bda39c');
 
   function marker(x: number, y: number, number: number, legend = false) {
     ctx.beginPath();
@@ -57,16 +65,17 @@ export function addOnePieceToEntranceMap(landscape: Object3D) {
   }
 
   marker(427, 323, 7);
+  marker(446, 374, 8);
 
-  // Fit all seven entries in the existing legend above the footer.
+  // Fit all eight entries in the existing legend above the footer.
   ctx.fillStyle = '#193730';
   ctx.fillRect(547, 86, 220, 233);
   const labels = [
     'Parvis et accueil', 'Chalet', 'Karaoké', 'Mini-golf',
-    'Passerelle', 'Terrasse des portails', 'Zone One Piece',
+    'Passerelle', 'Terrasse des portails', 'Zone One Piece', 'Zone Marvel',
   ];
   labels.forEach((label, index) => {
-    const y = 100 + index * 34;
+    const y = 98 + index * 30;
     marker(560, y, index + 1, true);
     ctx.font = '500 15.33px "DejaVu Sans", sans-serif';
     ctx.textAlign = 'left';
