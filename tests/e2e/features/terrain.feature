@@ -19,3 +19,5 @@ Fonctionnalité: Circuler dans la vallée sans traverser le décor
       | limite                     |
       | la vitre du chalet         |
       | le pied des montagnes      |
+      | le côté ouest de la cascade |
+      | le côté est de la cascade   |

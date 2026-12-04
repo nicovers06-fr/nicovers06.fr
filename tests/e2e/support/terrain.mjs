@@ -4,6 +4,8 @@ import { Given, Then, When } from '@cucumber/cucumber';
 const fixtures = {
   'l’escalier du belvédère': { position: [1.7, .69, -10.65] },
   'la vitre du chalet': { position: [-7.3, .905, -8.3], limit: 9.26 },
+  'le côté ouest de la cascade': { position: [-3, .46, -27], limit: 29.33, minimumApproach: 28.7 },
+  'le côté est de la cascade': { position: [14, .88, -27], limit: 29.33, minimumApproach: 28.7 },
   'le pied des montagnes': { position: [17, .211, -41.3], limit: 43.1 },
 };
 
@@ -53,5 +55,8 @@ Then('je reste de ce côté sans traverser ni tomber', function () {
   const { position, start, minHeight } = this.trace;
   assert(position[2] < start[2] - .12, `Le joueur doit pouvoir s’approcher · ${position}`);
   assert(-position[2] < this.terrain.limit + .03, `Le joueur a traversé l’obstacle · ${position}`);
+  if (this.terrain.minimumApproach !== undefined) {
+    assert(-position[2] >= this.terrain.minimumApproach, `Le joueur doit atteindre la limite de la cascade · ${position}`);
+  }
   assert(minHeight > -.5, `Le joueur a perdu le sol · ${minHeight}`);
 });

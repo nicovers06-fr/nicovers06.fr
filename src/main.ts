@@ -1,5 +1,5 @@
 import { LocomotionEnvironment, SessionMode, World } from '@iwsdk/core';
-import { Box3, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, MathUtils, Fog, Group, HemisphereLight, Mesh, Object3D, Raycaster, Vector3 } from 'three';
+import { Box3, BoxGeometry, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, MathUtils, Fog, Group, HemisphereLight, Mesh, Object3D, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { isMovementKey, loadSpawn, movementAxes } from './visit-input';
@@ -112,6 +112,34 @@ function chaletDecks(terrain: Object3D) {
   return walkableMesh(positions, indices);
 }
 
+function mountWaterfallBarrier(collision: Group, landscape: Group, terrain: Object3D) {
+  const guide = landscape.getObjectByName('Cascade_·_surface_verticale_distincte');
+  if (!guide) return;
+
+  const falls = new Box3().setFromObject(guide);
+  const centerX = (falls.min.x + falls.max.x) / 2;
+  const bottom = falls.min.y - 3;
+  const top = falls.max.y + 7;
+  const west = centerX - 12;
+  const east = centerX + 12;
+  const front = falls.min.z + .9;
+  const back = Math.min(front, new Box3().setFromObject(terrain).min.z);
+  const thickness = .18;
+
+  function addWall(x: number, z: number, width: number, depth: number) {
+    const wall = new Mesh(new BoxGeometry(width, top - bottom, depth));
+    wall.name = 'Collision des accès arrière de la cascade';
+    wall.position.set(x, (bottom + top) / 2, z);
+    collision.add(wall);
+  }
+
+  // The returns join the northern map boundary so the ends cannot be bypassed.
+  addWall(centerX, front, east - west + thickness, thickness);
+  for (const edge of [west, east]) {
+    addWall(edge, (front + back) / 2, thickness, front - back + thickness);
+  }
+}
+
 function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   const collision = new Group();
   collision.name = 'Surfaces de locomotion';
@@ -148,6 +176,7 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
   const plazaFloor = pavedFloor(plaza, collision);
   const terraceFloor = pavedFloor(terrace, collision);
   collision.add(plazaFloor, terraceFloor, chaletDecks(terrain));
+  mountWaterfallBarrier(collision, landscape, terrain);
   collision.updateMatrixWorld(true);
   const down = new Raycaster(spawn.clone().add(new Vector3(0, .25, 0)), new Vector3(0, -1, 0), 0, .55);
   if (!down.intersectObject(collision, true).length) {
