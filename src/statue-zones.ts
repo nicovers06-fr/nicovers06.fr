@@ -40,7 +40,10 @@ function surface(positions: number[], indices: number[], material: MeshStandardM
 }
 
 export function mountStatueZones(landscape: Group, asset: (name: string) => string) {
-  for (const zone of zones) mountStatueZone(landscape, asset, zone);
+  return zones.flatMap(zone => {
+    const loadDetail = mountStatueZone(landscape, asset, zone);
+    return loadDetail ? [loadDetail] : [];
+  });
 }
 
 function mountStatueZone(landscape: Group, asset: (name: string) => string, config: typeof zones[number]) {
@@ -114,17 +117,22 @@ function mountStatueZone(landscape: Group, asset: (name: string) => string, conf
   }
   zone.add(surface(path, triangles, new MeshStandardMaterial({ color: '#ab8055', roughness: 1 })));
 
-  // The detailed statue loads independently of the walkable scene.
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(asset(config.model), ({ scene: statue }) => {
-    statue.name = config.statueName;
-    statue.rotation.y = config.rotation;
-    const bounds = new Box3().setFromObject(statue, true);
-    const size = bounds.getSize(new Vector3());
-    if (size.y <= 0) return;
-    const scale = config.height / size.y;
-    statue.scale.setScalar(scale);
-    const middle = bounds.getCenter(new Vector3());
-    statue.position.set(center.x - middle.x * scale, center.y - bounds.min.y * scale, center.z - middle.z * scale);
-    landscape.add(statue);
-  }, undefined, error => console.warn(`Impossible de charger la statue ${config.statueName}.`, error));
+  return async () => {
+    try {
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const { scene: statue } = await loader.loadAsync(asset(config.model));
+      statue.name = config.statueName;
+      statue.rotation.y = config.rotation;
+      const bounds = new Box3().setFromObject(statue, true);
+      const size = bounds.getSize(new Vector3());
+      if (size.y <= 0) return;
+      const scale = config.height / size.y;
+      statue.scale.setScalar(scale);
+      const middle = bounds.getCenter(new Vector3());
+      statue.position.set(center.x - middle.x * scale, center.y - bounds.min.y * scale, center.z - middle.z * scale);
+      landscape.add(statue);
+    } catch (error) {
+      console.warn(`Impossible de charger la statue ${config.statueName}.`, error);
+    }
+  };
 }

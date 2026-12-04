@@ -287,11 +287,26 @@ function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystic
   };
 }
 
+async function loadScenery(loaders: (() => Promise<void>)[]) {
+  // Let the first interactive frame paint before decoding optional models.
+  await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  for (const load of loaders) {
+    await new Promise<void>(resolve => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 1000 });
+      else setTimeout(resolve, 0);
+    });
+    await load();
+  }
+}
+
 async function start() {
+  const started = performance.now();
   const position = await loadSpawn(asset('spawn.json'));
   const spawn = new Vector3(...position);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const landscapeStart = performance.now();
   const { scene: landscape } = await loader.loadAsync(asset('vallee.glb'));
+  performance.measure('vallée : chargement du modèle', { start: landscapeStart, end: performance.now() });
   updateEntranceMap(landscape);
   const world = await World.create(host, {
     xr: { sessionMode: SessionMode.ImmersiveVR, offer: 'none' },
@@ -326,10 +341,11 @@ async function start() {
   const golf = golfModels && mountMiniGolf(world, landscape, golfModels.scene);
   const updateRiver = mountRiver(landscape);
   const updateGolfFlags = mountGolfFlags(landscape);
-  const updateWaterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
+  const waterfall = mountWaterfall(landscape, loader, asset('cascade-ecume.glb'));
   const natureAudio = mountNatureAudio(landscape, asset);
-  mountStatueZones(landscape, asset);
+  const loadStatues = mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
+  const collisionStart = performance.now();
   const { collision, environment } = mountCollision(world, landscape, spawn);
   const transition = mountPortalTransition(world.scene, natureAudio.playPortalCue);
   const portals = mountPortals(landscape, asset, transition.begin);
@@ -340,12 +356,15 @@ async function start() {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   }
 
+  performance.measure('vallée : collisions locomotion', { start: collisionStart, end: performance.now() });
   const canvas = world.renderer.domElement;
   const moveBase = document.querySelector<HTMLElement>('#move-joystick')!;
   const lookBase = document.querySelector<HTMLElement>('#look-joystick')!;
   const moveJoystick = mountTouchJoystick(canvas, moveBase, moveBase.querySelector('.joystick-thumb')!, 'left');
   const lookJoystick = mountTouchJoystick(canvas, lookBase, lookBase.querySelector('.joystick-thumb')!, 'right');
+  const selectionStart = performance.now();
   const selection = mountSelection(canvas, world.camera, landscape, [profileSign, karaoke, ...portals.surfaces, ...(golf?.surfaces ?? [])].filter(surface => surface !== undefined), world.renderer.xr, world.player);
+  performance.measure('vallée : index de sélection', { start: selectionStart, end: performance.now() });
   const updateGolfInput = golf && mountFlatGolfInput(canvas, golf, selection.hasFlatTarget);
   const movement = browserMovement(world, collision, moveJoystick);
   const look = browserLook(world, lookJoystick);
@@ -356,14 +375,18 @@ async function start() {
     movement.reset();
     look.reset();
   };
-  if (!simulateOnly) await world.renderer.compileAsync(world.scene, world.camera);
+  if (!simulateOnly) {
+    const compileStart = performance.now();
+    await world.renderer.compileAsync(world.scene, world.camera);
+    performance.measure('vallée : compilation des shaders', { start: compileStart, end: performance.now() });
+  }
   await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   returnToPlaza();
   const microphoneListener = new Vector3();
   const updateVisit = (delta: number, elapsed: number) => {
     updateRiver?.(elapsed);
     updateGolfFlags(elapsed);
-    updateWaterfall?.(elapsed);
+    waterfall?.update(elapsed);
     update(Math.min(delta, 1 / 60), elapsed);
     if (transition.update()) return;
     look.move(Math.min(delta, .05));
@@ -402,6 +425,8 @@ async function start() {
     });
   }
   host.dataset.ready = 'true';
+  performance.measure('vallée : parvis jouable', { start: started, end: performance.now() });
+  void loadScenery(waterfall ? [...loadStatues, waterfall.loadSpray] : loadStatues);
 
   await configureVrEntry(world, enter, status);
 }

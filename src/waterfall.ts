@@ -159,21 +159,27 @@ export function mountWaterfall(landscape: Group, loader: GLTFLoader, sprayUrl: s
 
   let sprayMixer: AnimationMixer | undefined;
   let sprayDuration = 1;
-  loader.load(sprayUrl, ({ scene: spray, animations }) => {
-    spray.name = 'Cascade · gerbes en relief';
-    spray.position.set(center, waterLevel + .045, lip + .58);
-    spray.scale.z = -1;
-    landscape.add(spray);
-    if (!animations.length) return;
-    sprayDuration = animations[0].duration;
-    sprayMixer = new AnimationMixer(spray);
-    sprayMixer.clipAction(animations[0]).play();
-  }, undefined, error => console.warn('Impossible de charger les gerbes de la cascade.', error));
+  async function loadSpray() {
+    try {
+      const { scene: spray, animations } = await loader.loadAsync(sprayUrl);
+      spray.name = 'Cascade · gerbes en relief';
+      spray.position.set(center, waterLevel + .045, lip + .58);
+      spray.scale.z = -1;
+      landscape.add(spray);
+      if (!animations.length) return;
+      sprayDuration = animations[0].duration;
+      sprayMixer = new AnimationMixer(spray);
+      sprayMixer.clipAction(animations[0]).play();
+    } catch (error) {
+      console.warn('Impossible de charger les gerbes de la cascade.', error);
+    }
+  }
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  return (elapsed: number) => {
+  function update(elapsed: number) {
     const clock = reducedMotion.matches ? 0 : elapsed;
     time.value = clock % 2048;
     sprayMixer?.setTime(clock % sprayDuration);
-  };
+  }
+  return { update, loadSpray };
 }
