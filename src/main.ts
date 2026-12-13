@@ -278,8 +278,9 @@ function browserMovement(world: World, collision: Group, joystick: ReturnType<ty
 
 function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystick>) {
   const canvas = world.renderer.domElement;
-  let yaw = 0;
-  let pitch = -.12;
+  const entranceYaw = -.266; // Face the arch at the edge of the parvis.
+  let yaw = entranceYaw;
+  let pitch = .055;
   function apply() {
     world.camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
@@ -306,8 +307,8 @@ function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystic
     },
     reset() {
       joystick.reset();
-      yaw = 0;
-      pitch = -.12;
+      yaw = entranceYaw;
+      pitch = .055;
       if (!world.renderer.xr.isPresenting) {
         world.camera.position.set(0, desktopEyeHeight, 0);
         apply();
