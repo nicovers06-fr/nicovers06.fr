@@ -183,7 +183,7 @@ function mountCollision(world: World, landscape: Group, spawn: Vector3) {
     throw new Error('Le point de départ doit être au-dessus du sol du parvis.');
   }
   const environment = world.createTransformEntity(collision).addComponent(LocomotionEnvironment);
-  return { collision, environment };
+  return { collision, environment, startsOnPlaza: down.intersectObject(plazaFloor).length > 0 };
 }
 
 const desktopEyeHeight = 1.65;
@@ -276,11 +276,13 @@ function browserMovement(world: World, collision: Group, joystick: ReturnType<ty
   return { move, reset };
 }
 
-function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystick>) {
+function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystick>, startsOnPlaza: boolean) {
   const canvas = world.renderer.domElement;
-  const entranceYaw = -.266; // Face the arch at the edge of the parvis.
+  // Face the arch from the plaza. Other starting locations face north.
+  const entranceYaw = startsOnPlaza ? -.266 : 0;
+  const entrancePitch = startsOnPlaza ? .055 : -.12;
   let yaw = entranceYaw;
-  let pitch = .055;
+  let pitch = entrancePitch;
   function apply() {
     world.camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
@@ -308,7 +310,7 @@ function browserLook(world: World, joystick: ReturnType<typeof mountTouchJoystic
     reset() {
       joystick.reset();
       yaw = entranceYaw;
-      pitch = .055;
+      pitch = entrancePitch;
       if (!world.renderer.xr.isPresenting) {
         world.camera.position.set(0, desktopEyeHeight, 0);
         apply();
@@ -376,7 +378,7 @@ async function start() {
   const loadStatues = mountStatueZones(landscape, asset);
   world.createTransformEntity(landscape);
   const collisionStart = performance.now();
-  const { collision, environment } = mountCollision(world, landscape, spawn);
+  const { collision, environment, startsOnPlaza } = mountCollision(world, landscape, spawn);
   const transition = mountPortalTransition(world.scene, natureAudio.playPortalCue);
   const portals = mountPortals(landscape, asset, transition.begin);
   // Wait for the locomotor to register the ground before placing the player.
@@ -397,7 +399,7 @@ async function start() {
   performance.measure('vallée : index de sélection', { start: selectionStart, end: performance.now() });
   const updateGolfInput = golf && mountFlatGolfInput(canvas, golf, selection.hasFlatTarget);
   const movement = browserMovement(world, collision, moveJoystick);
-  const look = browserLook(world, lookJoystick);
+  const look = browserLook(world, lookJoystick, startsOnPlaza);
   const returnToPlaza = () => {
     portals.resetTraversal();
     world.setAuthoredPlayerPosition(spawn);
